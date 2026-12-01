@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.21.4](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.21.3...v1.21.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* PRO_OBS on GET /proposals ([2dc309c](https://github.com/infobrasil-sistemas-01/info-api/commit/2dc309c458eeb6e1d3d6ce296f1b71dbff697415))
+
 ## [1.21.3](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.21.2...v1.21.3) (2026-11-27)
 
 

@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.21.4",
+    "date": "2026-12-01",
+    "title": "Correções de estabilidade e aprimoramentos",
+    "summary": "Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Geral & Usabilidade.",
+    "highlights": [
+      "PRO_OBS on GET /proposals"
+    ],
+    "items": [
+      {
+        "module": "Geral & Usabilidade",
+        "type": "fix",
+        "title": "PRO_OBS on GET /proposals",
+        "description": "Atualização no módulo de Geral & Usabilidade: PRO_OBS on GET /proposals.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "PRO_OBS on GET /proposals",
+        "commitHash": "2dc309c"
+      }
+    ],
+    "totalChanges": 1
+  },
+  {
     "version": "1.21.3",
     "date": "2026-11-27",
     "title": "Inclusão de proposals permissions to request form, role management and sync script e melhorias",

@@ -6,6 +6,19 @@ Para visualizar a versão interativa com busca em tempo real, acesse o portal we
 
 ---
 
+## [v1.21.4] - 2026-12-01
+
+### 📌 Correções de estabilidade e aprimoramentos
+> Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Geral & Usabilidade.
+
+**Destaques:**
+- ⭐ PRO_OBS on GET /proposals
+
+#### 🛠️ Correções & Estabilidade
+- **[Geral & Usabilidade]** PRO_OBS on GET /proposals: Atualização no módulo de Geral & Usabilidade: PRO_OBS on GET /proposals.
+
+---
+
 ## [v1.21.3] - 2026-11-27
 
 ### 📌 Inclusão de proposals permissions to request form, role management and sync script e melhorias
