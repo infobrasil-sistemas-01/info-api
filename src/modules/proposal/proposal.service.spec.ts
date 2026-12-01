@@ -54,7 +54,7 @@ describe('ProposalService', () => {
           PRO_INFADICIONAIS: null,
         },
       ];
-      mockConnection.query
+      mockTransaction.query
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           cb(null, mockRows);
         })
@@ -84,9 +84,10 @@ describe('ProposalService', () => {
   });
 
   describe('getById', () => {
-    it('should return proposal header with ITENS and resolve BLOB fields (PRO_OBS, PRO_INFADICIONAIS)', async () => {
+    it('should return proposal header with ITENS and resolve BLOB fields inside active transaction', async () => {
       const { EventEmitter } = require('events');
-      const mockBlobFn = (cb: any) => {
+      const mockBlobFn = (tx: any, cb: any) => {
+        expect(tx).toBe(mockTransaction);
         const ee = new EventEmitter();
         cb(null, 'PRO_OBS', ee);
         ee.emit('data', Buffer.from('Observação ', 'utf-8'));
@@ -103,7 +104,7 @@ describe('ProposalService', () => {
       };
       const items = [{ IPR_NUMERO: 501, PRO_NUMERO: 105, PRO_CODIGO: '001' }];
 
-      mockConnection.query
+      mockTransaction.query
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           cb(null, [header]);
         })
@@ -124,7 +125,7 @@ describe('ProposalService', () => {
     });
 
     it('should throw NotFoundException when proposal does not exist', async () => {
-      mockConnection.query.mockImplementationOnce(
+      mockTransaction.query.mockImplementationOnce(
         (sql: string, params: any[], cb: any) => {
           cb(null, []);
         },
@@ -155,7 +156,16 @@ describe('ProposalService', () => {
         },
       );
 
-      // 2. Transaction header insert + item insert
+      // 2. Transaction header insert + item insert + getById after create
+      const createdHeader = {
+        PRO_NUMERO: 105,
+        PRO_GERADA: 'N',
+        PRO_TOTALLIQUIDO: 90,
+        PRO_OBS: null,
+        PRO_INFADICIONAIS: null,
+      };
+      const createdItems = [{ IPR_NUMERO: 501, PRO_NUMERO: 105, PRO_CODIGO: '001', IPR_PRECO: 45, IPR_TOTAL: 90 }];
+
       mockTransaction.query
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           expect(sql).toContain('GEN_ID(GEN_NUMEROPRO, 1)');
@@ -170,18 +180,7 @@ describe('ProposalService', () => {
           // Tabela padrão é 1 (PRO_PRECO1 = 50), PRO_PRCCUSTO = 25 (margem 50%), PRO_PRCCOMPRA = 20 (margem 60%)
           expect(params).toEqual(expect.arrayContaining([50, 25, 20, 60, 50]));
           cb(null, []);
-        });
-
-      // 3. getById after create
-      const createdHeader = {
-        PRO_NUMERO: 105,
-        PRO_GERADA: 'N',
-        PRO_TOTALLIQUIDO: 90,
-        PRO_OBS: null,
-        PRO_INFADICIONAIS: null,
-      };
-      const createdItems = [{ IPR_NUMERO: 501, PRO_NUMERO: 105, PRO_CODIGO: '001', IPR_PRECO: 45, IPR_TOTAL: 90 }];
-      mockConnection.query
+        })
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           cb(null, [createdHeader]);
         })
@@ -231,7 +230,7 @@ describe('ProposalService', () => {
 
   describe('update', () => {
     it('should reject update when PRO_GERADA is S', async () => {
-      mockConnection.query
+      mockTransaction.query
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           cb(null, [{ PRO_NUMERO: 105, LOJ_CODIGO: 1, PRO_GERADA: 'S' }]);
         })
@@ -245,7 +244,7 @@ describe('ProposalService', () => {
     });
 
     it('should reject update with ITENS when existing SIT_CODIGO is not 1', async () => {
-      mockConnection.query
+      mockTransaction.query
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           cb(null, [{ PRO_NUMERO: 105, LOJ_CODIGO: 1, SIT_CODIGO: 3, PRO_GERADA: 'N' }]);
         })
@@ -269,27 +268,22 @@ describe('ProposalService', () => {
         PRO_PRECO: '2',
       };
 
-      // Initial getById
-      mockConnection.query
+      // ESTOQUE lookup for new ITENS
+      mockConnection.query.mockImplementationOnce(
+        (sql: string, params: any[], cb: any) => {
+          cb(null, [{ PRO_CODIGO: '002', PRO_PRECO1: 30, PRO_PRECO2: 25 }]);
+        },
+      );
+
+      mockTransaction.query
+        // Initial getById
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           cb(null, [existingHeader]);
         })
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           cb(null, []);
         })
-        // ESTOQUE lookup for new ITENS
-        .mockImplementationOnce((sql: string, params: any[], cb: any) => {
-          cb(null, [{ PRO_CODIGO: '002', PRO_PRECO1: 30, PRO_PRECO2: 25 }]);
-        })
-        // Final getById
-        .mockImplementationOnce((sql: string, params: any[], cb: any) => {
-          cb(null, [{ ...existingHeader, PRO_OBS: 'Atualizada' }]);
-        })
-        .mockImplementationOnce((sql: string, params: any[], cb: any) => {
-          cb(null, [{ IPR_NUMERO: 502, PRO_CODIGO: '002', IPR_QTDE: 3 }]);
-        });
-
-      mockTransaction.query
+        // Update + Delete + Insert
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           expect(sql).toContain('UPDATE PROPOSTAS SET');
           cb(null, []);
@@ -301,6 +295,13 @@ describe('ProposalService', () => {
         .mockImplementationOnce((sql: string, params: any[], cb: any) => {
           expect(sql).toContain('INSERT INTO ITENSPRO');
           cb(null, []);
+        })
+        // Final getById
+        .mockImplementationOnce((sql: string, params: any[], cb: any) => {
+          cb(null, [{ ...existingHeader, PRO_OBS: 'Atualizada' }]);
+        })
+        .mockImplementationOnce((sql: string, params: any[], cb: any) => {
+          cb(null, [{ IPR_NUMERO: 502, PRO_CODIGO: '002', IPR_QTDE: 3 }]);
         });
 
       const result = await service.update('cred_1', 1, 105, {

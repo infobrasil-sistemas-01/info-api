@@ -206,14 +206,42 @@ export class ProposalService {
     });
   }
 
-  private async parseBlob(blobField: any): Promise<string | null> {
+  private runInTransaction<T>(
+    connection: any,
+    fn: (transaction: any) => Promise<T>,
+  ): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      const startTx =
+        (connection as any).startTransaction || (connection as any).transaction;
+      startTx.call(connection, async (transErr: any, transaction: any) => {
+        if (transErr) return reject(transErr);
+
+        try {
+          const result = await fn(transaction);
+          transaction.commit((commitErr: any) => {
+            if (commitErr) {
+              return transaction.rollback(() => reject(commitErr));
+            }
+            resolve(result);
+          });
+        } catch (txErr) {
+          transaction.rollback(() => reject(txErr));
+        }
+      });
+    });
+  }
+
+  private async parseBlob(
+    blobField: any,
+    transaction?: any,
+  ): Promise<string | null> {
     if (!blobField) return null;
     if (typeof blobField === 'string') return blobField;
     if (Buffer.isBuffer(blobField)) return blobField.toString('utf-8');
     if (typeof blobField === 'function') {
       try {
         return await new Promise((resolve) => {
-          blobField((err: any, _name: any, eventEmitter: any) => {
+          const onBlob = (err: any, _name: any, eventEmitter: any) => {
             if (err || !eventEmitter) return resolve(null);
             const chunks: Buffer[] = [];
             eventEmitter.on('data', (chunk: any) => {
@@ -225,7 +253,13 @@ export class ProposalService {
               resolve(Buffer.concat(chunks).toString('utf-8')),
             );
             eventEmitter.on('error', () => resolve(null));
-          });
+          };
+
+          if (transaction && blobField.length >= 2) {
+            blobField(transaction, onBlob);
+          } else {
+            blobField(onBlob);
+          }
         });
       } catch {
         return null;
@@ -234,11 +268,12 @@ export class ProposalService {
     return String(blobField);
   }
 
-  private async mapProposalRow(row: any) {
-    const [proObs, proInfAdicionais] = await Promise.all([
-      this.parseBlob(row.PRO_OBS),
-      this.parseBlob(row.PRO_INFADICIONAIS),
-    ]);
+  private async mapProposalRow(row: any, transaction?: any) {
+    const proObs = await this.parseBlob(row.PRO_OBS, transaction);
+    const proInfAdicionais = await this.parseBlob(
+      row.PRO_INFADICIONAIS,
+      transaction,
+    );
 
     return {
       ...row,
@@ -565,31 +600,44 @@ export class ProposalService {
                     ORDER BY P.PRO_DATA DESC, P.PRO_NUMERO DESC`;
 
       const startTime = Date.now();
-      const rawResult = await this.queryDb<any[]>(connection, query, queryParams);
-      const result = Array.isArray(rawResult)
-        ? await Promise.all(rawResult.map((row) => this.mapProposalRow(row)))
-        : [];
+      const { result, total } = await this.runInTransaction(
+        connection,
+        async (transaction) => {
+          const rawResult = await this.queryDb<any[]>(
+            transaction,
+            query,
+            queryParams,
+          );
+          const mappedRows: any[] = [];
+          if (Array.isArray(rawResult)) {
+            for (const row of rawResult) {
+              mappedRows.push(await this.mapProposalRow(row, transaction));
+            }
+          }
+
+          let countTotal: number | undefined;
+          if (includeCount) {
+            const countQuery = `SELECT COUNT(*) AS TOTAL
+                                ${PROPOSAL_JOINS}
+                                ${whereClause}`;
+            const countRes = await this.queryDb<any[]>(
+              transaction,
+              countQuery,
+              filterParams,
+            );
+
+            const rawTotal =
+              countRes?.[0]?.TOTAL ??
+              countRes?.[0]?.total ??
+              countRes?.[0]?.COUNT ??
+              0;
+            countTotal = Number(rawTotal);
+          }
+
+          return { result: mappedRows, total: countTotal };
+        },
+      );
       const endTime = Date.now();
-
-      let total: number | undefined;
-
-      if (includeCount) {
-        const countQuery = `SELECT COUNT(*) AS TOTAL
-                            ${PROPOSAL_JOINS}
-                            ${whereClause}`;
-        const countRes = await this.queryDb<any[]>(
-          connection,
-          countQuery,
-          filterParams,
-        );
-
-        const rawTotal =
-          countRes?.[0]?.TOTAL ??
-          countRes?.[0]?.total ??
-          countRes?.[0]?.COUNT ??
-          0;
-        total = Number(rawTotal);
-      }
 
       this.logger.log(
         `Busca de propostas executada. Tenant: ${credentialsId}, Itens: ${Array.isArray(result) ? result.length : 0}, Tempo SQL: ${endTime - startTime}ms`,
@@ -632,21 +680,21 @@ export class ProposalService {
                     ${PROPOSAL_JOINS}
                     WHERE ${conditions.join(' AND ')}`;
 
-      const result = await this.queryDb<any[]>(connection, query, params);
+      return await this.runInTransaction(connection, async (transaction) => {
+        const result = await this.queryDb<any[]>(transaction, query, params);
 
-      if (!Array.isArray(result) || result.length === 0) {
-        throw new NotFoundException(`Proposta ${id} não encontrada.`);
-      }
+        if (!Array.isArray(result) || result.length === 0) {
+          throw new NotFoundException(`Proposta ${id} não encontrada.`);
+        }
 
-      const [header, itens] = await Promise.all([
-        this.mapProposalRow(result[0]),
-        this.fetchItemsByProposalNumber(connection, id),
-      ]);
+        const header = await this.mapProposalRow(result[0], transaction);
+        const itens = await this.fetchItemsByProposalNumber(transaction, id);
 
-      return {
-        ...header,
-        ITENS: itens,
-      };
+        return {
+          ...header,
+          ITENS: itens,
+        };
+      });
     } finally {
       this.tenantConnectionService.releaseConnection(connection);
     }
