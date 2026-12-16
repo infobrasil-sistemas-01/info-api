@@ -50,7 +50,7 @@ describe('ClientService', () => {
       );
       expect(mockConnection.query).toHaveBeenCalledWith(
         expect.stringContaining(
-          'C.CLI_FONE, C.CLI_CELULAR, C.CLI_CELULAR2, C.CLI_FAX, C.CLI_WHATSEXPLICEN',
+          'C.CLI_FONE, C.CLI_CELULAR, C.CLI_CELULAR2, C.CLI_FAX',
         ),
         expect.any(Array),
         expect.any(Function),
@@ -136,7 +136,7 @@ describe('ClientService', () => {
       );
       expect(mockConnection.query).toHaveBeenCalledWith(
         expect.stringContaining(
-          'C.CLI_FONE, C.CLI_CELULAR, C.CLI_CELULAR2, C.CLI_FAX, C.CLI_WHATSEXPLICEN',
+          'C.CLI_FONE, C.CLI_CELULAR, C.CLI_CELULAR2, C.CLI_FAX',
         ),
         [1, 1],
         expect.any(Function),

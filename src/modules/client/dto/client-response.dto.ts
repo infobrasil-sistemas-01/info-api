@@ -62,13 +62,6 @@ export class ClientResponseDto {
   })
   CLI_FAX?: string | null;
 
-  @ApiPropertyOptional({
-    example: '2026-12-31',
-    description: 'Data de validade/licença de envio via WhatsApp',
-    nullable: true,
-  })
-  CLI_WHATSEXPLICEN?: Date | string | null;
-
   @ApiProperty({ example: 'maria@exemplo.com', description: 'E-mail' })
   CLI_EMAIL: string;
 
