@@ -48,6 +48,13 @@ describe('ClientService', () => {
         expect.arrayContaining([10, 0, 1]),
         expect.any(Function),
       );
+      expect(mockConnection.query).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'C.CLI_FONE, C.CLI_CELULAR, C.CLI_CELULAR2, C.CLI_FAX, C.CLI_WHATSEXPLICEN',
+        ),
+        expect.any(Array),
+        expect.any(Function),
+      );
     });
 
     it('should apply filters when provided', async () => {
@@ -123,6 +130,13 @@ describe('ClientService', () => {
       expect(mockConnection.query).toHaveBeenCalledWith(
         expect.stringContaining(
           'LEFT JOIN municipios M ON C.MUN_CODIGO = M.MUN_CODIGO',
+        ),
+        [1, 1],
+        expect.any(Function),
+      );
+      expect(mockConnection.query).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'C.CLI_FONE, C.CLI_CELULAR, C.CLI_CELULAR2, C.CLI_FAX, C.CLI_WHATSEXPLICEN',
         ),
         [1, 1],
         expect.any(Function),

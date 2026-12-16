@@ -41,6 +41,34 @@ export class ClientResponseDto {
   @ApiProperty({ example: '11988887777', description: 'Telefone' })
   CLI_FONE: string;
 
+  @ApiPropertyOptional({
+    example: '11999998888',
+    description: 'Celular principal',
+    nullable: true,
+  })
+  CLI_CELULAR?: string | null;
+
+  @ApiPropertyOptional({
+    example: '11977776666',
+    description: 'Celular secundário / alternativo',
+    nullable: true,
+  })
+  CLI_CELULAR2?: string | null;
+
+  @ApiPropertyOptional({
+    example: '1133334444',
+    description: 'Fax / Telefone secundário',
+    nullable: true,
+  })
+  CLI_FAX?: string | null;
+
+  @ApiPropertyOptional({
+    example: '2026-12-31',
+    description: 'Data de validade/licença de envio via WhatsApp',
+    nullable: true,
+  })
+  CLI_WHATSEXPLICEN?: Date | string | null;
+
   @ApiProperty({ example: 'maria@exemplo.com', description: 'E-mail' })
   CLI_EMAIL: string;
 
