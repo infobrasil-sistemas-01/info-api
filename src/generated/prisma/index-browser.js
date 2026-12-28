@@ -222,7 +222,10 @@ exports.Prisma.IntegrationRequestScalarFieldEnum = {
   modules: 'modules',
   cnpj: 'cnpj',
   legalName: 'legalName',
-  rejectionReason: 'rejectionReason'
+  rejectionReason: 'rejectionReason',
+  requestType: 'requestType',
+  requesterUserId: 'requesterUserId',
+  requesterUsername: 'requesterUsername'
 };
 
 exports.Prisma.AnnouncementScalarFieldEnum = {
@@ -385,6 +388,11 @@ exports.Prisma.JsonNullValueFilter = {
 exports.HostingType = exports.$Enums.HostingType = {
   DATACENTER: 'DATACENTER',
   CLIENT_SERVER: 'CLIENT_SERVER'
+};
+
+exports.IntegrationRequestType = exports.$Enums.IntegrationRequestType = {
+  NEW_ACCESS: 'NEW_ACCESS',
+  SCOPE_EXPANSION: 'SCOPE_EXPANSION'
 };
 
 exports.AnnouncementType = exports.$Enums.AnnouncementType = {

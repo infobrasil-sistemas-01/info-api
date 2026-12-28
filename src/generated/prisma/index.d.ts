@@ -128,7 +128,15 @@ export type WebhookEntityState = $Result.DefaultSelection<Prisma.$WebhookEntityS
  * Enums
  */
 export namespace $Enums {
-  export const HostingType: {
+  export const IntegrationRequestType: {
+  NEW_ACCESS: 'NEW_ACCESS',
+  SCOPE_EXPANSION: 'SCOPE_EXPANSION'
+};
+
+export type IntegrationRequestType = (typeof IntegrationRequestType)[keyof typeof IntegrationRequestType]
+
+
+export const HostingType: {
   DATACENTER: 'DATACENTER',
   CLIENT_SERVER: 'CLIENT_SERVER'
 };
@@ -165,6 +173,10 @@ export const WebhookDeliveryStatus: {
 export type WebhookDeliveryStatus = (typeof WebhookDeliveryStatus)[keyof typeof WebhookDeliveryStatus]
 
 }
+
+export type IntegrationRequestType = $Enums.IntegrationRequestType
+
+export const IntegrationRequestType: typeof $Enums.IntegrationRequestType
 
 export type HostingType = $Enums.HostingType
 
@@ -2840,6 +2852,7 @@ export namespace Prisma {
     usageAlertLogs: number
     featureRequests: number
     featureRequestMessages: number
+    integrationRequests: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2848,6 +2861,7 @@ export namespace Prisma {
     usageAlertLogs?: boolean | UserCountOutputTypeCountUsageAlertLogsArgs
     featureRequests?: boolean | UserCountOutputTypeCountFeatureRequestsArgs
     featureRequestMessages?: boolean | UserCountOutputTypeCountFeatureRequestMessagesArgs
+    integrationRequests?: boolean | UserCountOutputTypeCountIntegrationRequestsArgs
   }
 
   // Custom InputTypes
@@ -2894,6 +2908,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountFeatureRequestMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FeatureRequestMessageWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountIntegrationRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: IntegrationRequestWhereInput
   }
 
 
@@ -3414,6 +3435,7 @@ export namespace Prisma {
     featureRequests?: boolean | User$featureRequestsArgs<ExtArgs>
     featureRequestMessages?: boolean | User$featureRequestMessagesArgs<ExtArgs>
     webhookSubscription?: boolean | User$webhookSubscriptionArgs<ExtArgs>
+    integrationRequests?: boolean | User$integrationRequestsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -3477,6 +3499,7 @@ export namespace Prisma {
     featureRequests?: boolean | User$featureRequestsArgs<ExtArgs>
     featureRequestMessages?: boolean | User$featureRequestMessagesArgs<ExtArgs>
     webhookSubscription?: boolean | User$webhookSubscriptionArgs<ExtArgs>
+    integrationRequests?: boolean | User$integrationRequestsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3503,6 +3526,7 @@ export namespace Prisma {
       featureRequests: Prisma.$FeatureRequestPayload<ExtArgs>[]
       featureRequestMessages: Prisma.$FeatureRequestMessagePayload<ExtArgs>[]
       webhookSubscription: Prisma.$WebhookSubscriptionPayload<ExtArgs> | null
+      integrationRequests: Prisma.$IntegrationRequestPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3920,6 +3944,7 @@ export namespace Prisma {
     featureRequests<T extends User$featureRequestsArgs<ExtArgs> = {}>(args?: Subset<T, User$featureRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FeatureRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     featureRequestMessages<T extends User$featureRequestMessagesArgs<ExtArgs> = {}>(args?: Subset<T, User$featureRequestMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FeatureRequestMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     webhookSubscription<T extends User$webhookSubscriptionArgs<ExtArgs> = {}>(args?: Subset<T, User$webhookSubscriptionArgs<ExtArgs>>): Prisma__WebhookSubscriptionClient<$Result.GetResult<Prisma.$WebhookSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    integrationRequests<T extends User$integrationRequestsArgs<ExtArgs> = {}>(args?: Subset<T, User$integrationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IntegrationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4554,6 +4579,30 @@ export namespace Prisma {
      */
     include?: WebhookSubscriptionInclude<ExtArgs> | null
     where?: WebhookSubscriptionWhereInput
+  }
+
+  /**
+   * User.integrationRequests
+   */
+  export type User$integrationRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IntegrationRequest
+     */
+    select?: IntegrationRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IntegrationRequest
+     */
+    omit?: IntegrationRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
+    where?: IntegrationRequestWhereInput
+    orderBy?: IntegrationRequestOrderByWithRelationInput | IntegrationRequestOrderByWithRelationInput[]
+    cursor?: IntegrationRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: IntegrationRequestScalarFieldEnum | IntegrationRequestScalarFieldEnum[]
   }
 
   /**
@@ -13410,6 +13459,9 @@ export namespace Prisma {
     cnpj: string | null
     legalName: string | null
     rejectionReason: string | null
+    requestType: $Enums.IntegrationRequestType | null
+    requesterUserId: string | null
+    requesterUsername: string | null
   }
 
   export type IntegrationRequestMaxAggregateOutputType = {
@@ -13424,6 +13476,9 @@ export namespace Prisma {
     cnpj: string | null
     legalName: string | null
     rejectionReason: string | null
+    requestType: $Enums.IntegrationRequestType | null
+    requesterUserId: string | null
+    requesterUsername: string | null
   }
 
   export type IntegrationRequestCountAggregateOutputType = {
@@ -13443,6 +13498,9 @@ export namespace Prisma {
     cnpj: number
     legalName: number
     rejectionReason: number
+    requestType: number
+    requesterUserId: number
+    requesterUsername: number
     _all: number
   }
 
@@ -13459,6 +13517,9 @@ export namespace Prisma {
     cnpj?: true
     legalName?: true
     rejectionReason?: true
+    requestType?: true
+    requesterUserId?: true
+    requesterUsername?: true
   }
 
   export type IntegrationRequestMaxAggregateInputType = {
@@ -13473,6 +13534,9 @@ export namespace Prisma {
     cnpj?: true
     legalName?: true
     rejectionReason?: true
+    requestType?: true
+    requesterUserId?: true
+    requesterUsername?: true
   }
 
   export type IntegrationRequestCountAggregateInputType = {
@@ -13492,6 +13556,9 @@ export namespace Prisma {
     cnpj?: true
     legalName?: true
     rejectionReason?: true
+    requestType?: true
+    requesterUserId?: true
+    requesterUsername?: true
     _all?: true
   }
 
@@ -13584,6 +13651,9 @@ export namespace Prisma {
     cnpj: string | null
     legalName: string
     rejectionReason: string | null
+    requestType: $Enums.IntegrationRequestType
+    requesterUserId: string | null
+    requesterUsername: string | null
     _count: IntegrationRequestCountAggregateOutputType | null
     _min: IntegrationRequestMinAggregateOutputType | null
     _max: IntegrationRequestMaxAggregateOutputType | null
@@ -13620,6 +13690,10 @@ export namespace Prisma {
     cnpj?: boolean
     legalName?: boolean
     rejectionReason?: boolean
+    requestType?: boolean
+    requesterUserId?: boolean
+    requesterUsername?: boolean
+    requesterUser?: boolean | IntegrationRequest$requesterUserArgs<ExtArgs>
   }, ExtArgs["result"]["integrationRequest"]>
 
   export type IntegrationRequestSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -13639,6 +13713,10 @@ export namespace Prisma {
     cnpj?: boolean
     legalName?: boolean
     rejectionReason?: boolean
+    requestType?: boolean
+    requesterUserId?: boolean
+    requesterUsername?: boolean
+    requesterUser?: boolean | IntegrationRequest$requesterUserArgs<ExtArgs>
   }, ExtArgs["result"]["integrationRequest"]>
 
   export type IntegrationRequestSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -13658,6 +13736,10 @@ export namespace Prisma {
     cnpj?: boolean
     legalName?: boolean
     rejectionReason?: boolean
+    requestType?: boolean
+    requesterUserId?: boolean
+    requesterUsername?: boolean
+    requesterUser?: boolean | IntegrationRequest$requesterUserArgs<ExtArgs>
   }, ExtArgs["result"]["integrationRequest"]>
 
   export type IntegrationRequestSelectScalar = {
@@ -13677,13 +13759,27 @@ export namespace Prisma {
     cnpj?: boolean
     legalName?: boolean
     rejectionReason?: boolean
+    requestType?: boolean
+    requesterUserId?: boolean
+    requesterUsername?: boolean
   }
 
-  export type IntegrationRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "clientName" | "hostingType" | "fixedIp" | "database" | "scopes" | "objective" | "technicalContact" | "responsiblePerson" | "status" | "createdAt" | "updatedAt" | "modules" | "cnpj" | "legalName" | "rejectionReason", ExtArgs["result"]["integrationRequest"]>
+  export type IntegrationRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "clientName" | "hostingType" | "fixedIp" | "database" | "scopes" | "objective" | "technicalContact" | "responsiblePerson" | "status" | "createdAt" | "updatedAt" | "modules" | "cnpj" | "legalName" | "rejectionReason" | "requestType" | "requesterUserId" | "requesterUsername", ExtArgs["result"]["integrationRequest"]>
+  export type IntegrationRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    requesterUser?: boolean | IntegrationRequest$requesterUserArgs<ExtArgs>
+  }
+  export type IntegrationRequestIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    requesterUser?: boolean | IntegrationRequest$requesterUserArgs<ExtArgs>
+  }
+  export type IntegrationRequestIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    requesterUser?: boolean | IntegrationRequest$requesterUserArgs<ExtArgs>
+  }
 
   export type $IntegrationRequestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "IntegrationRequest"
-    objects: {}
+    objects: {
+      requesterUser: Prisma.$UserPayload<ExtArgs> | null
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       clientName: string
@@ -13701,6 +13797,9 @@ export namespace Prisma {
       cnpj: string | null
       legalName: string
       rejectionReason: string | null
+      requestType: $Enums.IntegrationRequestType
+      requesterUserId: string | null
+      requesterUsername: string | null
     }, ExtArgs["result"]["integrationRequest"]>
     composites: {}
   }
@@ -14095,6 +14194,7 @@ export namespace Prisma {
    */
   export interface Prisma__IntegrationRequestClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    requesterUser<T extends IntegrationRequest$requesterUserArgs<ExtArgs> = {}>(args?: Subset<T, IntegrationRequest$requesterUserArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14140,6 +14240,9 @@ export namespace Prisma {
     readonly cnpj: FieldRef<"IntegrationRequest", 'String'>
     readonly legalName: FieldRef<"IntegrationRequest", 'String'>
     readonly rejectionReason: FieldRef<"IntegrationRequest", 'String'>
+    readonly requestType: FieldRef<"IntegrationRequest", 'IntegrationRequestType'>
+    readonly requesterUserId: FieldRef<"IntegrationRequest", 'String'>
+    readonly requesterUsername: FieldRef<"IntegrationRequest", 'String'>
   }
     
 
@@ -14156,6 +14259,10 @@ export namespace Prisma {
      * Omit specific fields from the IntegrationRequest
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
     /**
      * Filter, which IntegrationRequest to fetch.
      */
@@ -14175,6 +14282,10 @@ export namespace Prisma {
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
+    /**
      * Filter, which IntegrationRequest to fetch.
      */
     where: IntegrationRequestWhereUniqueInput
@@ -14192,6 +14303,10 @@ export namespace Prisma {
      * Omit specific fields from the IntegrationRequest
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
     /**
      * Filter, which IntegrationRequest to fetch.
      */
@@ -14241,6 +14356,10 @@ export namespace Prisma {
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
+    /**
      * Filter, which IntegrationRequest to fetch.
      */
     where?: IntegrationRequestWhereInput
@@ -14288,6 +14407,10 @@ export namespace Prisma {
      * Omit specific fields from the IntegrationRequest
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
     /**
      * Filter, which IntegrationRequests to fetch.
      */
@@ -14337,6 +14460,10 @@ export namespace Prisma {
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
+    /**
      * The data needed to create a IntegrationRequest.
      */
     data: XOR<IntegrationRequestCreateInput, IntegrationRequestUncheckedCreateInput>
@@ -14370,6 +14497,10 @@ export namespace Prisma {
      */
     data: IntegrationRequestCreateManyInput | IntegrationRequestCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -14384,6 +14515,10 @@ export namespace Prisma {
      * Omit specific fields from the IntegrationRequest
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
     /**
      * The data needed to update a IntegrationRequest.
      */
@@ -14436,6 +14571,10 @@ export namespace Prisma {
      * Limit how many IntegrationRequests to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -14450,6 +14589,10 @@ export namespace Prisma {
      * Omit specific fields from the IntegrationRequest
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
     /**
      * The filter to search for the IntegrationRequest to update in case it exists.
      */
@@ -14477,6 +14620,10 @@ export namespace Prisma {
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
+    /**
      * Filter which IntegrationRequest to delete.
      */
     where: IntegrationRequestWhereUniqueInput
@@ -14497,6 +14644,25 @@ export namespace Prisma {
   }
 
   /**
+   * IntegrationRequest.requesterUser
+   */
+  export type IntegrationRequest$requesterUserArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
    * IntegrationRequest without action
    */
   export type IntegrationRequestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14508,6 +14674,10 @@ export namespace Prisma {
      * Omit specific fields from the IntegrationRequest
      */
     omit?: IntegrationRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: IntegrationRequestInclude<ExtArgs> | null
   }
 
 
@@ -27970,7 +28140,10 @@ export namespace Prisma {
     modules: 'modules',
     cnpj: 'cnpj',
     legalName: 'legalName',
-    rejectionReason: 'rejectionReason'
+    rejectionReason: 'rejectionReason',
+    requestType: 'requestType',
+    requesterUserId: 'requesterUserId',
+    requesterUsername: 'requesterUsername'
   };
 
   export type IntegrationRequestScalarFieldEnum = (typeof IntegrationRequestScalarFieldEnum)[keyof typeof IntegrationRequestScalarFieldEnum]
@@ -28296,6 +28469,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'IntegrationRequestType'
+   */
+  export type EnumIntegrationRequestTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'IntegrationRequestType'>
+    
+
+
+  /**
+   * Reference to a field of type 'IntegrationRequestType[]'
+   */
+  export type ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'IntegrationRequestType[]'>
+    
+
+
+  /**
    * Reference to a field of type 'AnnouncementType'
    */
   export type EnumAnnouncementTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnnouncementType'>
@@ -28379,6 +28566,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestListRelationFilter
     featureRequestMessages?: FeatureRequestMessageListRelationFilter
     webhookSubscription?: XOR<WebhookSubscriptionNullableScalarRelationFilter, WebhookSubscriptionWhereInput> | null
+    integrationRequests?: IntegrationRequestListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -28403,6 +28591,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestOrderByRelationAggregateInput
     featureRequestMessages?: FeatureRequestMessageOrderByRelationAggregateInput
     webhookSubscription?: WebhookSubscriptionOrderByWithRelationInput
+    integrationRequests?: IntegrationRequestOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -28430,6 +28619,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestListRelationFilter
     featureRequestMessages?: FeatureRequestMessageListRelationFilter
     webhookSubscription?: XOR<WebhookSubscriptionNullableScalarRelationFilter, WebhookSubscriptionWhereInput> | null
+    integrationRequests?: IntegrationRequestListRelationFilter
   }, "id" | "user">
 
   export type UserOrderByWithAggregationInput = {
@@ -28980,6 +29170,10 @@ export namespace Prisma {
     cnpj?: StringNullableFilter<"IntegrationRequest"> | string | null
     legalName?: StringFilter<"IntegrationRequest"> | string
     rejectionReason?: StringNullableFilter<"IntegrationRequest"> | string | null
+    requestType?: EnumIntegrationRequestTypeFilter<"IntegrationRequest"> | $Enums.IntegrationRequestType
+    requesterUserId?: StringNullableFilter<"IntegrationRequest"> | string | null
+    requesterUsername?: StringNullableFilter<"IntegrationRequest"> | string | null
+    requesterUser?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
   }
 
   export type IntegrationRequestOrderByWithRelationInput = {
@@ -28999,6 +29193,10 @@ export namespace Prisma {
     cnpj?: SortOrderInput | SortOrder
     legalName?: SortOrder
     rejectionReason?: SortOrderInput | SortOrder
+    requestType?: SortOrder
+    requesterUserId?: SortOrderInput | SortOrder
+    requesterUsername?: SortOrderInput | SortOrder
+    requesterUser?: UserOrderByWithRelationInput
   }
 
   export type IntegrationRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -29021,6 +29219,10 @@ export namespace Prisma {
     cnpj?: StringNullableFilter<"IntegrationRequest"> | string | null
     legalName?: StringFilter<"IntegrationRequest"> | string
     rejectionReason?: StringNullableFilter<"IntegrationRequest"> | string | null
+    requestType?: EnumIntegrationRequestTypeFilter<"IntegrationRequest"> | $Enums.IntegrationRequestType
+    requesterUserId?: StringNullableFilter<"IntegrationRequest"> | string | null
+    requesterUsername?: StringNullableFilter<"IntegrationRequest"> | string | null
+    requesterUser?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
   }, "id">
 
   export type IntegrationRequestOrderByWithAggregationInput = {
@@ -29040,6 +29242,9 @@ export namespace Prisma {
     cnpj?: SortOrderInput | SortOrder
     legalName?: SortOrder
     rejectionReason?: SortOrderInput | SortOrder
+    requestType?: SortOrder
+    requesterUserId?: SortOrderInput | SortOrder
+    requesterUsername?: SortOrderInput | SortOrder
     _count?: IntegrationRequestCountOrderByAggregateInput
     _max?: IntegrationRequestMaxOrderByAggregateInput
     _min?: IntegrationRequestMinOrderByAggregateInput
@@ -29065,6 +29270,9 @@ export namespace Prisma {
     cnpj?: StringNullableWithAggregatesFilter<"IntegrationRequest"> | string | null
     legalName?: StringWithAggregatesFilter<"IntegrationRequest"> | string
     rejectionReason?: StringNullableWithAggregatesFilter<"IntegrationRequest"> | string | null
+    requestType?: EnumIntegrationRequestTypeWithAggregatesFilter<"IntegrationRequest"> | $Enums.IntegrationRequestType
+    requesterUserId?: StringNullableWithAggregatesFilter<"IntegrationRequest"> | string | null
+    requesterUsername?: StringNullableWithAggregatesFilter<"IntegrationRequest"> | string | null
   }
 
   export type AnnouncementWhereInput = {
@@ -29946,6 +30154,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -29967,6 +30176,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUpdateInput = {
@@ -29988,6 +30198,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -30009,6 +30220,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -30588,6 +30800,9 @@ export namespace Prisma {
     cnpj?: string | null
     legalName: string
     rejectionReason?: string | null
+    requestType?: $Enums.IntegrationRequestType
+    requesterUsername?: string | null
+    requesterUser?: UserCreateNestedOneWithoutIntegrationRequestsInput
   }
 
   export type IntegrationRequestUncheckedCreateInput = {
@@ -30607,6 +30822,9 @@ export namespace Prisma {
     cnpj?: string | null
     legalName: string
     rejectionReason?: string | null
+    requestType?: $Enums.IntegrationRequestType
+    requesterUserId?: string | null
+    requesterUsername?: string | null
   }
 
   export type IntegrationRequestUpdateInput = {
@@ -30626,6 +30844,9 @@ export namespace Prisma {
     cnpj?: NullableStringFieldUpdateOperationsInput | string | null
     legalName?: StringFieldUpdateOperationsInput | string
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    requestType?: EnumIntegrationRequestTypeFieldUpdateOperationsInput | $Enums.IntegrationRequestType
+    requesterUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    requesterUser?: UserUpdateOneWithoutIntegrationRequestsNestedInput
   }
 
   export type IntegrationRequestUncheckedUpdateInput = {
@@ -30645,6 +30866,9 @@ export namespace Prisma {
     cnpj?: NullableStringFieldUpdateOperationsInput | string | null
     legalName?: StringFieldUpdateOperationsInput | string
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    requestType?: EnumIntegrationRequestTypeFieldUpdateOperationsInput | $Enums.IntegrationRequestType
+    requesterUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    requesterUsername?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type IntegrationRequestCreateManyInput = {
@@ -30664,6 +30888,9 @@ export namespace Prisma {
     cnpj?: string | null
     legalName: string
     rejectionReason?: string | null
+    requestType?: $Enums.IntegrationRequestType
+    requesterUserId?: string | null
+    requesterUsername?: string | null
   }
 
   export type IntegrationRequestUpdateManyMutationInput = {
@@ -30683,6 +30910,8 @@ export namespace Prisma {
     cnpj?: NullableStringFieldUpdateOperationsInput | string | null
     legalName?: StringFieldUpdateOperationsInput | string
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    requestType?: EnumIntegrationRequestTypeFieldUpdateOperationsInput | $Enums.IntegrationRequestType
+    requesterUsername?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type IntegrationRequestUncheckedUpdateManyInput = {
@@ -30702,6 +30931,9 @@ export namespace Prisma {
     cnpj?: NullableStringFieldUpdateOperationsInput | string | null
     legalName?: StringFieldUpdateOperationsInput | string
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    requestType?: EnumIntegrationRequestTypeFieldUpdateOperationsInput | $Enums.IntegrationRequestType
+    requesterUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    requesterUsername?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AnnouncementCreateInput = {
@@ -31751,6 +31983,12 @@ export namespace Prisma {
     isNot?: WebhookSubscriptionWhereInput | null
   }
 
+  export type IntegrationRequestListRelationFilter = {
+    every?: IntegrationRequestWhereInput
+    some?: IntegrationRequestWhereInput
+    none?: IntegrationRequestWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -31773,6 +32011,10 @@ export namespace Prisma {
   }
 
   export type FeatureRequestMessageOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type IntegrationRequestOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -32356,6 +32598,18 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
+  export type EnumIntegrationRequestTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.IntegrationRequestType | EnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.IntegrationRequestType[] | ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.IntegrationRequestType[] | ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumIntegrationRequestTypeFilter<$PrismaModel> | $Enums.IntegrationRequestType
+  }
+
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
   export type IntegrationRequestCountOrderByAggregateInput = {
     id?: SortOrder
     clientName?: SortOrder
@@ -32373,6 +32627,9 @@ export namespace Prisma {
     cnpj?: SortOrder
     legalName?: SortOrder
     rejectionReason?: SortOrder
+    requestType?: SortOrder
+    requesterUserId?: SortOrder
+    requesterUsername?: SortOrder
   }
 
   export type IntegrationRequestMaxOrderByAggregateInput = {
@@ -32387,6 +32644,9 @@ export namespace Prisma {
     cnpj?: SortOrder
     legalName?: SortOrder
     rejectionReason?: SortOrder
+    requestType?: SortOrder
+    requesterUserId?: SortOrder
+    requesterUsername?: SortOrder
   }
 
   export type IntegrationRequestMinOrderByAggregateInput = {
@@ -32401,6 +32661,9 @@ export namespace Prisma {
     cnpj?: SortOrder
     legalName?: SortOrder
     rejectionReason?: SortOrder
+    requestType?: SortOrder
+    requesterUserId?: SortOrder
+    requesterUsername?: SortOrder
   }
 
   export type EnumHostingTypeWithAggregatesFilter<$PrismaModel = never> = {
@@ -32437,6 +32700,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedJsonFilter<$PrismaModel>
     _max?: NestedJsonFilter<$PrismaModel>
+  }
+
+  export type EnumIntegrationRequestTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.IntegrationRequestType | EnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.IntegrationRequestType[] | ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.IntegrationRequestType[] | ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumIntegrationRequestTypeWithAggregatesFilter<$PrismaModel> | $Enums.IntegrationRequestType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumIntegrationRequestTypeFilter<$PrismaModel>
+    _max?: NestedEnumIntegrationRequestTypeFilter<$PrismaModel>
   }
 
   export type EnumAnnouncementTypeFilter<$PrismaModel = never> = {
@@ -33111,6 +33384,13 @@ export namespace Prisma {
     connect?: WebhookSubscriptionWhereUniqueInput
   }
 
+  export type IntegrationRequestCreateNestedManyWithoutRequesterUserInput = {
+    create?: XOR<IntegrationRequestCreateWithoutRequesterUserInput, IntegrationRequestUncheckedCreateWithoutRequesterUserInput> | IntegrationRequestCreateWithoutRequesterUserInput[] | IntegrationRequestUncheckedCreateWithoutRequesterUserInput[]
+    connectOrCreate?: IntegrationRequestCreateOrConnectWithoutRequesterUserInput | IntegrationRequestCreateOrConnectWithoutRequesterUserInput[]
+    createMany?: IntegrationRequestCreateManyRequesterUserInputEnvelope
+    connect?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+  }
+
   export type UserInvitationUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<UserInvitationCreateWithoutUserInput, UserInvitationUncheckedCreateWithoutUserInput>
     connectOrCreate?: UserInvitationCreateOrConnectWithoutUserInput
@@ -33156,6 +33436,13 @@ export namespace Prisma {
     create?: XOR<WebhookSubscriptionCreateWithoutUserInput, WebhookSubscriptionUncheckedCreateWithoutUserInput>
     connectOrCreate?: WebhookSubscriptionCreateOrConnectWithoutUserInput
     connect?: WebhookSubscriptionWhereUniqueInput
+  }
+
+  export type IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput = {
+    create?: XOR<IntegrationRequestCreateWithoutRequesterUserInput, IntegrationRequestUncheckedCreateWithoutRequesterUserInput> | IntegrationRequestCreateWithoutRequesterUserInput[] | IntegrationRequestUncheckedCreateWithoutRequesterUserInput[]
+    connectOrCreate?: IntegrationRequestCreateOrConnectWithoutRequesterUserInput | IntegrationRequestCreateOrConnectWithoutRequesterUserInput[]
+    createMany?: IntegrationRequestCreateManyRequesterUserInputEnvelope
+    connect?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -33300,6 +33587,20 @@ export namespace Prisma {
     update?: XOR<XOR<WebhookSubscriptionUpdateToOneWithWhereWithoutUserInput, WebhookSubscriptionUpdateWithoutUserInput>, WebhookSubscriptionUncheckedUpdateWithoutUserInput>
   }
 
+  export type IntegrationRequestUpdateManyWithoutRequesterUserNestedInput = {
+    create?: XOR<IntegrationRequestCreateWithoutRequesterUserInput, IntegrationRequestUncheckedCreateWithoutRequesterUserInput> | IntegrationRequestCreateWithoutRequesterUserInput[] | IntegrationRequestUncheckedCreateWithoutRequesterUserInput[]
+    connectOrCreate?: IntegrationRequestCreateOrConnectWithoutRequesterUserInput | IntegrationRequestCreateOrConnectWithoutRequesterUserInput[]
+    upsert?: IntegrationRequestUpsertWithWhereUniqueWithoutRequesterUserInput | IntegrationRequestUpsertWithWhereUniqueWithoutRequesterUserInput[]
+    createMany?: IntegrationRequestCreateManyRequesterUserInputEnvelope
+    set?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+    disconnect?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+    delete?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+    connect?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+    update?: IntegrationRequestUpdateWithWhereUniqueWithoutRequesterUserInput | IntegrationRequestUpdateWithWhereUniqueWithoutRequesterUserInput[]
+    updateMany?: IntegrationRequestUpdateManyWithWhereWithoutRequesterUserInput | IntegrationRequestUpdateManyWithWhereWithoutRequesterUserInput[]
+    deleteMany?: IntegrationRequestScalarWhereInput | IntegrationRequestScalarWhereInput[]
+  }
+
   export type UserInvitationUncheckedUpdateOneWithoutUserNestedInput = {
     create?: XOR<UserInvitationCreateWithoutUserInput, UserInvitationUncheckedCreateWithoutUserInput>
     connectOrCreate?: UserInvitationCreateOrConnectWithoutUserInput
@@ -33388,6 +33689,20 @@ export namespace Prisma {
     delete?: WebhookSubscriptionWhereInput | boolean
     connect?: WebhookSubscriptionWhereUniqueInput
     update?: XOR<XOR<WebhookSubscriptionUpdateToOneWithWhereWithoutUserInput, WebhookSubscriptionUpdateWithoutUserInput>, WebhookSubscriptionUncheckedUpdateWithoutUserInput>
+  }
+
+  export type IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput = {
+    create?: XOR<IntegrationRequestCreateWithoutRequesterUserInput, IntegrationRequestUncheckedCreateWithoutRequesterUserInput> | IntegrationRequestCreateWithoutRequesterUserInput[] | IntegrationRequestUncheckedCreateWithoutRequesterUserInput[]
+    connectOrCreate?: IntegrationRequestCreateOrConnectWithoutRequesterUserInput | IntegrationRequestCreateOrConnectWithoutRequesterUserInput[]
+    upsert?: IntegrationRequestUpsertWithWhereUniqueWithoutRequesterUserInput | IntegrationRequestUpsertWithWhereUniqueWithoutRequesterUserInput[]
+    createMany?: IntegrationRequestCreateManyRequesterUserInputEnvelope
+    set?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+    disconnect?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+    delete?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+    connect?: IntegrationRequestWhereUniqueInput | IntegrationRequestWhereUniqueInput[]
+    update?: IntegrationRequestUpdateWithWhereUniqueWithoutRequesterUserInput | IntegrationRequestUpdateWithWhereUniqueWithoutRequesterUserInput[]
+    updateMany?: IntegrationRequestUpdateManyWithWhereWithoutRequesterUserInput | IntegrationRequestUpdateManyWithWhereWithoutRequesterUserInput[]
+    deleteMany?: IntegrationRequestScalarWhereInput | IntegrationRequestScalarWhereInput[]
   }
 
   export type UserCreateNestedManyWithoutPlanInput = {
@@ -33688,6 +34003,12 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type UserCreateNestedOneWithoutIntegrationRequestsInput = {
+    create?: XOR<UserCreateWithoutIntegrationRequestsInput, UserUncheckedCreateWithoutIntegrationRequestsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutIntegrationRequestsInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type EnumHostingTypeFieldUpdateOperationsInput = {
     set?: $Enums.HostingType
   }
@@ -33695,6 +34016,20 @@ export namespace Prisma {
   export type IntegrationRequestUpdatemodulesInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type EnumIntegrationRequestTypeFieldUpdateOperationsInput = {
+    set?: $Enums.IntegrationRequestType
+  }
+
+  export type UserUpdateOneWithoutIntegrationRequestsNestedInput = {
+    create?: XOR<UserCreateWithoutIntegrationRequestsInput, UserUncheckedCreateWithoutIntegrationRequestsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutIntegrationRequestsInput
+    upsert?: UserUpsertWithoutIntegrationRequestsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutIntegrationRequestsInput, UserUpdateWithoutIntegrationRequestsInput>, UserUncheckedUpdateWithoutIntegrationRequestsInput>
   }
 
   export type AnnouncementViewCreateNestedManyWithoutAnnouncementInput = {
@@ -34281,6 +34616,13 @@ export namespace Prisma {
     not?: NestedEnumHostingTypeFilter<$PrismaModel> | $Enums.HostingType
   }
 
+  export type NestedEnumIntegrationRequestTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.IntegrationRequestType | EnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.IntegrationRequestType[] | ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.IntegrationRequestType[] | ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumIntegrationRequestTypeFilter<$PrismaModel> | $Enums.IntegrationRequestType
+  }
+
   export type NestedEnumHostingTypeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.HostingType | EnumHostingTypeFieldRefInput<$PrismaModel>
     in?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
@@ -34312,6 +34654,16 @@ export namespace Prisma {
     gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type NestedEnumIntegrationRequestTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.IntegrationRequestType | EnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.IntegrationRequestType[] | ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.IntegrationRequestType[] | ListEnumIntegrationRequestTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumIntegrationRequestTypeWithAggregatesFilter<$PrismaModel> | $Enums.IntegrationRequestType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumIntegrationRequestTypeFilter<$PrismaModel>
+    _max?: NestedEnumIntegrationRequestTypeFilter<$PrismaModel>
   }
 
   export type NestedEnumAnnouncementTypeFilter<$PrismaModel = never> = {
@@ -34685,6 +35037,58 @@ export namespace Prisma {
     create: XOR<WebhookSubscriptionCreateWithoutUserInput, WebhookSubscriptionUncheckedCreateWithoutUserInput>
   }
 
+  export type IntegrationRequestCreateWithoutRequesterUserInput = {
+    id?: string
+    clientName: string
+    hostingType: $Enums.HostingType
+    fixedIp?: string | null
+    database: JsonNullValueInput | InputJsonValue
+    scopes: JsonNullValueInput | InputJsonValue
+    objective: string
+    technicalContact: JsonNullValueInput | InputJsonValue
+    responsiblePerson?: JsonNullValueInput | InputJsonValue
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    modules?: IntegrationRequestCreatemodulesInput | string[]
+    cnpj?: string | null
+    legalName: string
+    rejectionReason?: string | null
+    requestType?: $Enums.IntegrationRequestType
+    requesterUsername?: string | null
+  }
+
+  export type IntegrationRequestUncheckedCreateWithoutRequesterUserInput = {
+    id?: string
+    clientName: string
+    hostingType: $Enums.HostingType
+    fixedIp?: string | null
+    database: JsonNullValueInput | InputJsonValue
+    scopes: JsonNullValueInput | InputJsonValue
+    objective: string
+    technicalContact: JsonNullValueInput | InputJsonValue
+    responsiblePerson?: JsonNullValueInput | InputJsonValue
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    modules?: IntegrationRequestCreatemodulesInput | string[]
+    cnpj?: string | null
+    legalName: string
+    rejectionReason?: string | null
+    requestType?: $Enums.IntegrationRequestType
+    requesterUsername?: string | null
+  }
+
+  export type IntegrationRequestCreateOrConnectWithoutRequesterUserInput = {
+    where: IntegrationRequestWhereUniqueInput
+    create: XOR<IntegrationRequestCreateWithoutRequesterUserInput, IntegrationRequestUncheckedCreateWithoutRequesterUserInput>
+  }
+
+  export type IntegrationRequestCreateManyRequesterUserInputEnvelope = {
+    data: IntegrationRequestCreateManyRequesterUserInput | IntegrationRequestCreateManyRequesterUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type DbCredentialsUpsertWithoutUsersInput = {
     update: XOR<DbCredentialsUpdateWithoutUsersInput, DbCredentialsUncheckedUpdateWithoutUsersInput>
     create: XOR<DbCredentialsCreateWithoutUsersInput, DbCredentialsUncheckedCreateWithoutUsersInput>
@@ -34999,6 +35403,47 @@ export namespace Prisma {
     deliveries?: WebhookDeliveryUncheckedUpdateManyWithoutSubscriptionNestedInput
   }
 
+  export type IntegrationRequestUpsertWithWhereUniqueWithoutRequesterUserInput = {
+    where: IntegrationRequestWhereUniqueInput
+    update: XOR<IntegrationRequestUpdateWithoutRequesterUserInput, IntegrationRequestUncheckedUpdateWithoutRequesterUserInput>
+    create: XOR<IntegrationRequestCreateWithoutRequesterUserInput, IntegrationRequestUncheckedCreateWithoutRequesterUserInput>
+  }
+
+  export type IntegrationRequestUpdateWithWhereUniqueWithoutRequesterUserInput = {
+    where: IntegrationRequestWhereUniqueInput
+    data: XOR<IntegrationRequestUpdateWithoutRequesterUserInput, IntegrationRequestUncheckedUpdateWithoutRequesterUserInput>
+  }
+
+  export type IntegrationRequestUpdateManyWithWhereWithoutRequesterUserInput = {
+    where: IntegrationRequestScalarWhereInput
+    data: XOR<IntegrationRequestUpdateManyMutationInput, IntegrationRequestUncheckedUpdateManyWithoutRequesterUserInput>
+  }
+
+  export type IntegrationRequestScalarWhereInput = {
+    AND?: IntegrationRequestScalarWhereInput | IntegrationRequestScalarWhereInput[]
+    OR?: IntegrationRequestScalarWhereInput[]
+    NOT?: IntegrationRequestScalarWhereInput | IntegrationRequestScalarWhereInput[]
+    id?: StringFilter<"IntegrationRequest"> | string
+    clientName?: StringFilter<"IntegrationRequest"> | string
+    hostingType?: EnumHostingTypeFilter<"IntegrationRequest"> | $Enums.HostingType
+    fixedIp?: StringNullableFilter<"IntegrationRequest"> | string | null
+    database?: JsonFilter<"IntegrationRequest">
+    scopes?: JsonFilter<"IntegrationRequest">
+    objective?: StringFilter<"IntegrationRequest"> | string
+    technicalContact?: JsonFilter<"IntegrationRequest">
+    responsiblePerson?: JsonFilter<"IntegrationRequest">
+    status?: StringFilter<"IntegrationRequest"> | string
+    createdAt?: DateTimeFilter<"IntegrationRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"IntegrationRequest"> | Date | string
+    modules?: StringNullableListFilter<"IntegrationRequest">
+    cnpj?: StringNullableFilter<"IntegrationRequest"> | string | null
+    legalName?: StringFilter<"IntegrationRequest"> | string
+    rejectionReason?: StringNullableFilter<"IntegrationRequest"> | string | null
+    requestType?: EnumIntegrationRequestTypeFilter<"IntegrationRequest"> | $Enums.IntegrationRequestType
+    requesterUserId?: StringNullableFilter<"IntegrationRequest"> | string | null
+    requesterUsername?: StringNullableFilter<"IntegrationRequest"> | string | null
+  }
+
   export type UserCreateWithoutPlanInput = {
     id?: string
     user: string
@@ -35017,6 +35462,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutPlanInput = {
@@ -35037,6 +35483,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutPlanInput = {
@@ -35100,6 +35547,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutRequestLogsInput = {
@@ -35120,6 +35568,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutRequestLogsInput = {
@@ -35156,6 +35605,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRequestLogsInput = {
@@ -35176,6 +35626,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserCreateWithoutInvitationInput = {
@@ -35196,6 +35647,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutInvitationInput = {
@@ -35216,6 +35668,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutInvitationInput = {
@@ -35252,6 +35705,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutInvitationInput = {
@@ -35272,6 +35726,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserCreateWithoutDbCredentialsInput = {
@@ -35292,6 +35747,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutDbCredentialsInput = {
@@ -35312,6 +35768,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutDbCredentialsInput = {
@@ -35376,6 +35833,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutRoleInput = {
@@ -35396,6 +35854,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutRoleInput = {
@@ -35568,6 +36027,106 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     users?: UserUncheckedUpdateManyWithoutRoleNestedInput
+  }
+
+  export type UserCreateWithoutIntegrationRequestsInput = {
+    id?: string
+    user: string
+    passwordHash: string
+    status?: boolean
+    email?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeId?: number
+    dbCredentials: DbCredentialsCreateNestedOneWithoutUsersInput
+    role?: RoleCreateNestedOneWithoutUsersInput
+    plan?: PlanCreateNestedOneWithoutUsersInput
+    invitation?: UserInvitationCreateNestedOneWithoutUserInput
+    requestLogs?: RequestLogCreateNestedManyWithoutUserInput
+    announcementViews?: AnnouncementViewCreateNestedManyWithoutUserInput
+    usageAlertLogs?: UsageAlertLogCreateNestedManyWithoutUserInput
+    featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
+    featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
+    webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutIntegrationRequestsInput = {
+    id?: string
+    user: string
+    passwordHash: string
+    status?: boolean
+    dbCredentialsId: string
+    email?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeId?: number
+    roleId?: string | null
+    planId?: string | null
+    invitation?: UserInvitationUncheckedCreateNestedOneWithoutUserInput
+    requestLogs?: RequestLogUncheckedCreateNestedManyWithoutUserInput
+    announcementViews?: AnnouncementViewUncheckedCreateNestedManyWithoutUserInput
+    usageAlertLogs?: UsageAlertLogUncheckedCreateNestedManyWithoutUserInput
+    featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
+    featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
+    webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutIntegrationRequestsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutIntegrationRequestsInput, UserUncheckedCreateWithoutIntegrationRequestsInput>
+  }
+
+  export type UserUpsertWithoutIntegrationRequestsInput = {
+    update: XOR<UserUpdateWithoutIntegrationRequestsInput, UserUncheckedUpdateWithoutIntegrationRequestsInput>
+    create: XOR<UserCreateWithoutIntegrationRequestsInput, UserUncheckedCreateWithoutIntegrationRequestsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutIntegrationRequestsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutIntegrationRequestsInput, UserUncheckedUpdateWithoutIntegrationRequestsInput>
+  }
+
+  export type UserUpdateWithoutIntegrationRequestsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: BoolFieldUpdateOperationsInput | boolean
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeId?: IntFieldUpdateOperationsInput | number
+    dbCredentials?: DbCredentialsUpdateOneRequiredWithoutUsersNestedInput
+    role?: RoleUpdateOneWithoutUsersNestedInput
+    plan?: PlanUpdateOneWithoutUsersNestedInput
+    invitation?: UserInvitationUpdateOneWithoutUserNestedInput
+    requestLogs?: RequestLogUpdateManyWithoutUserNestedInput
+    announcementViews?: AnnouncementViewUpdateManyWithoutUserNestedInput
+    usageAlertLogs?: UsageAlertLogUpdateManyWithoutUserNestedInput
+    featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
+    featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
+    webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutIntegrationRequestsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: BoolFieldUpdateOperationsInput | boolean
+    dbCredentialsId?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeId?: IntFieldUpdateOperationsInput | number
+    roleId?: NullableStringFieldUpdateOperationsInput | string | null
+    planId?: NullableStringFieldUpdateOperationsInput | string | null
+    invitation?: UserInvitationUncheckedUpdateOneWithoutUserNestedInput
+    requestLogs?: RequestLogUncheckedUpdateManyWithoutUserNestedInput
+    announcementViews?: AnnouncementViewUncheckedUpdateManyWithoutUserNestedInput
+    usageAlertLogs?: UsageAlertLogUncheckedUpdateManyWithoutUserNestedInput
+    featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
+    featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
+    webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type AnnouncementViewCreateWithoutAnnouncementInput = {
@@ -35776,6 +36335,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutAnnouncementViewsInput = {
@@ -35796,6 +36356,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutAnnouncementViewsInput = {
@@ -35871,6 +36432,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAnnouncementViewsInput = {
@@ -35891,6 +36453,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserCreateWithoutUsageAlertLogsInput = {
@@ -35911,6 +36474,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutUsageAlertLogsInput = {
@@ -35931,6 +36495,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutUsageAlertLogsInput = {
@@ -35967,6 +36532,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutUsageAlertLogsInput = {
@@ -35987,6 +36553,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserCreateWithoutFeatureRequestsInput = {
@@ -36007,6 +36574,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutFeatureRequestsInput = {
@@ -36027,6 +36595,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutFeatureRequestsInput = {
@@ -36087,6 +36656,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutFeatureRequestsInput = {
@@ -36107,6 +36677,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type FeatureRequestMessageUpsertWithWhereUniqueWithoutFeatureRequestInput = {
@@ -36172,6 +36743,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogCreateNestedManyWithoutUserInput
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     webhookSubscription?: WebhookSubscriptionCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutFeatureRequestMessagesInput = {
@@ -36192,6 +36764,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUncheckedCreateNestedManyWithoutUserInput
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     webhookSubscription?: WebhookSubscriptionUncheckedCreateNestedOneWithoutUserInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutFeatureRequestMessagesInput = {
@@ -36263,6 +36836,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUpdateManyWithoutUserNestedInput
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutFeatureRequestMessagesInput = {
@@ -36283,6 +36857,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUncheckedUpdateManyWithoutUserNestedInput
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserCreateWithoutWebhookSubscriptionInput = {
@@ -36303,6 +36878,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogCreateNestedManyWithoutUserInput
     featureRequests?: FeatureRequestCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageCreateNestedManyWithoutSenderInput
+    integrationRequests?: IntegrationRequestCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserUncheckedCreateWithoutWebhookSubscriptionInput = {
@@ -36323,6 +36899,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUncheckedCreateNestedManyWithoutUserInput
     featureRequests?: FeatureRequestUncheckedCreateNestedManyWithoutUserInput
     featureRequestMessages?: FeatureRequestMessageUncheckedCreateNestedManyWithoutSenderInput
+    integrationRequests?: IntegrationRequestUncheckedCreateNestedManyWithoutRequesterUserInput
   }
 
   export type UserCreateOrConnectWithoutWebhookSubscriptionInput = {
@@ -36399,6 +36976,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUpdateManyWithoutUserNestedInput
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWebhookSubscriptionInput = {
@@ -36419,6 +36997,7 @@ export namespace Prisma {
     usageAlertLogs?: UsageAlertLogUncheckedUpdateManyWithoutUserNestedInput
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type WebhookDeliveryUpsertWithWhereUniqueWithoutSubscriptionInput = {
@@ -36613,6 +37192,27 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type IntegrationRequestCreateManyRequesterUserInput = {
+    id?: string
+    clientName: string
+    hostingType: $Enums.HostingType
+    fixedIp?: string | null
+    database: JsonNullValueInput | InputJsonValue
+    scopes: JsonNullValueInput | InputJsonValue
+    objective: string
+    technicalContact: JsonNullValueInput | InputJsonValue
+    responsiblePerson?: JsonNullValueInput | InputJsonValue
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    modules?: IntegrationRequestCreatemodulesInput | string[]
+    cnpj?: string | null
+    legalName: string
+    rejectionReason?: string | null
+    requestType?: $Enums.IntegrationRequestType
+    requesterUsername?: string | null
+  }
+
   export type RequestLogUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     method?: StringFieldUpdateOperationsInput | string
@@ -36738,6 +37338,69 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type IntegrationRequestUpdateWithoutRequesterUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    fixedIp?: NullableStringFieldUpdateOperationsInput | string | null
+    database?: JsonNullValueInput | InputJsonValue
+    scopes?: JsonNullValueInput | InputJsonValue
+    objective?: StringFieldUpdateOperationsInput | string
+    technicalContact?: JsonNullValueInput | InputJsonValue
+    responsiblePerson?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    modules?: IntegrationRequestUpdatemodulesInput | string[]
+    cnpj?: NullableStringFieldUpdateOperationsInput | string | null
+    legalName?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    requestType?: EnumIntegrationRequestTypeFieldUpdateOperationsInput | $Enums.IntegrationRequestType
+    requesterUsername?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type IntegrationRequestUncheckedUpdateWithoutRequesterUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    fixedIp?: NullableStringFieldUpdateOperationsInput | string | null
+    database?: JsonNullValueInput | InputJsonValue
+    scopes?: JsonNullValueInput | InputJsonValue
+    objective?: StringFieldUpdateOperationsInput | string
+    technicalContact?: JsonNullValueInput | InputJsonValue
+    responsiblePerson?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    modules?: IntegrationRequestUpdatemodulesInput | string[]
+    cnpj?: NullableStringFieldUpdateOperationsInput | string | null
+    legalName?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    requestType?: EnumIntegrationRequestTypeFieldUpdateOperationsInput | $Enums.IntegrationRequestType
+    requesterUsername?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type IntegrationRequestUncheckedUpdateManyWithoutRequesterUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    fixedIp?: NullableStringFieldUpdateOperationsInput | string | null
+    database?: JsonNullValueInput | InputJsonValue
+    scopes?: JsonNullValueInput | InputJsonValue
+    objective?: StringFieldUpdateOperationsInput | string
+    technicalContact?: JsonNullValueInput | InputJsonValue
+    responsiblePerson?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    modules?: IntegrationRequestUpdatemodulesInput | string[]
+    cnpj?: NullableStringFieldUpdateOperationsInput | string | null
+    legalName?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    requestType?: EnumIntegrationRequestTypeFieldUpdateOperationsInput | $Enums.IntegrationRequestType
+    requesterUsername?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type UserCreateManyPlanInput = {
     id?: string
     user: string
@@ -36769,6 +37432,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPlanInput = {
@@ -36789,6 +37453,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutPlanInput = {
@@ -36835,6 +37500,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutDbCredentialsInput = {
@@ -36855,6 +37521,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutDbCredentialsInput = {
@@ -36917,6 +37584,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRoleInput = {
@@ -36937,6 +37605,7 @@ export namespace Prisma {
     featureRequests?: FeatureRequestUncheckedUpdateManyWithoutUserNestedInput
     featureRequestMessages?: FeatureRequestMessageUncheckedUpdateManyWithoutSenderNestedInput
     webhookSubscription?: WebhookSubscriptionUncheckedUpdateOneWithoutUserNestedInput
+    integrationRequests?: IntegrationRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutRoleInput = {
