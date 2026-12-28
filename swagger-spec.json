@@ -321,6 +321,51 @@
         "tags": [
           "Product"
         ]
+      },
+      "post": {
+        "description": "Cria um novo produto na tabela PRODUTOS (apenas dados cadastrais e custos). O PRO_CODIGO é gerado automaticamente via GEN_CODIGOPRO caso omitido, e a tabela ESTOQUE é criada automaticamente pela trigger do banco. Para configurar preços por loja, utilize PATCH /products/:id/prices.",
+        "operationId": "ProductController_createProduct",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Produto cadastrado com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMutationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload inválido."
+          },
+          "401": {
+            "description": "Token inválido ou ausente."
+          },
+          "409": {
+            "description": "PRO_CODIGO já cadastrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cadastrar novo produto",
+        "tags": [
+          "Product"
+        ]
       }
     },
     "/products/stock": {
@@ -587,6 +632,117 @@
           }
         ],
         "summary": "Obter detalhes de um produto pelo código de barras",
+        "tags": [
+          "Product"
+        ]
+      }
+    },
+    "/products/{id}": {
+      "patch": {
+        "description": "Atualiza parcialmente dados cadastrais e custos de um produto na tabela PRODUTOS. Para inativar, envie PRO_SITUACAO = \"I\". Não há exclusão física (DELETE).",
+        "operationId": "ProductController_updateProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Código do produto (PRO_CODIGO)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Produto atualizado com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMutationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload ou código inválido."
+          },
+          "404": {
+            "description": "Produto não encontrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Atualizar dados cadastrais de um produto",
+        "tags": [
+          "Product"
+        ]
+      }
+    },
+    "/products/{id}/prices": {
+      "patch": {
+        "description": "Atualiza tabelas de preços (1..12), descontos, promoções, comissões, limites de preço e tributação de venda na tabela ESTOQUE para uma ou mais lojas (LOJ_CODIGO). Campos de saldo/quantidade de estoque são proibidos.",
+        "operationId": "ProductController_updateProductPrices",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Código do produto (PRO_CODIGO)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductPricesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preços atualizados com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPricesMutationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload inválido."
+          },
+          "403": {
+            "description": "Operador H2M não autorizado a alterar outra filial."
+          },
+          "404": {
+            "description": "Produto ou registro de estoque da loja não encontrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Atualizar preços e parâmetros comerciais por loja",
         "tags": [
           "Product"
         ]
@@ -5577,7 +5733,7 @@
   "info": {
     "title": "InfoBrasil API",
     "description": "API de integração do sistema Retaguarda (by InfoBrasil) com outros sistemas, como ERPs, e-commerce, etc. <br><br>\n      Se deseja solicitar um acesso, preencha o formulário em: <a href='https://info-api.infobrasilsistemas.com.br/integration/form'>Solicitar Acesso</a>\n      <br><br>\n      **O sistema conta com duas formas de autenticação:**<br> \n      - Basic Auth para login e obtenção de token JWT<br>\n      - JWT para acesso aos endpoints protegidos.\n      <br><br>\n      Para verificar a disponibilidade da API acesse nossa <a href='/status'>Página de Status</a> | Para novidades e histórico de versões acesse o <a href='/changelog'>Changelog Oficial</a>\n      <br><br>\n      A API é organizada em módulos, cada um responsável por uma área específica do sistema, como produtos, clientes, vendas, etc.",
-    "version": "1.21.4",
+    "version": "1.22.0",
     "contact": {
       "name": "InfoBrasil Sistemas",
       "url": "https://www.infobrasilsistemas.com.br",
@@ -6100,6 +6256,644 @@
           "PRO_CODIGO",
           "PRO_DESCRICAO",
           "STOCKS"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "PRO_CODIGO": {
+            "type": "string",
+            "example": "7891234567890",
+            "description": "Código do produto (opcional, até 14 chars). Quando omitido, é gerado automaticamente via GEN_CODIGOPRO."
+          },
+          "PRO_DESCRICAO": {
+            "type": "string",
+            "example": "DISJUNTOR MONOPOLAR 50A",
+            "description": "Descrição do produto (até 300 chars)"
+          },
+          "PRO_DESCFISCAL": {
+            "type": "string",
+            "example": "DISJUNTOR MONOPOLAR 50A",
+            "description": "Descrição fiscal do produto (até 300 chars). Se omitida, assume PRO_DESCRICAO."
+          },
+          "GRU_CODIGO": {
+            "type": "number",
+            "example": 14,
+            "description": "Código do grupo"
+          },
+          "MAR_CODIGO": {
+            "type": "number",
+            "example": 1,
+            "default": 1,
+            "description": "Código da marca"
+          },
+          "CRE_CODIGO": {
+            "type": "number",
+            "example": 0,
+            "default": 0,
+            "description": "Código do credor/fornecedor"
+          },
+          "PRO_UNIDADE": {
+            "type": "string",
+            "example": "UN",
+            "default": "UN",
+            "description": "Unidade de medida (até 3 chars)"
+          },
+          "PRO_CODIGOBAR": {
+            "type": "object",
+            "example": "7891234567890",
+            "nullable": true
+          },
+          "PRO_EAN": {
+            "type": "object",
+            "example": "7891234567890",
+            "nullable": true
+          },
+          "PRO_REF": {
+            "type": "object",
+            "example": "REF-001",
+            "nullable": true
+          },
+          "PRO_EPS": {
+            "type": "object",
+            "example": "EPS-10",
+            "nullable": true
+          },
+          "PRO_TAM": {
+            "type": "object",
+            "example": "M",
+            "nullable": true
+          },
+          "PRO_COR": {
+            "type": "object",
+            "example": "AZUL",
+            "nullable": true
+          },
+          "COR_CODIGO": {
+            "type": "object",
+            "example": 1,
+            "nullable": true
+          },
+          "PRO_EMBALAGEM": {
+            "type": "object",
+            "example": 1,
+            "nullable": true
+          },
+          "PRO_VOLUMES": {
+            "type": "object",
+            "example": 1,
+            "nullable": true
+          },
+          "PRO_GRADE": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "example": "N"
+          },
+          "PRO_SITUACAO": {
+            "type": "string",
+            "enum": [
+              "A",
+              "I"
+            ],
+            "default": "A",
+            "description": "Situação do produto: A = Ativo, I = Inativo"
+          },
+          "PRO_TIPO": {
+            "type": "string",
+            "example": "P",
+            "default": "P"
+          },
+          "PRO_TIPOITEM": {
+            "type": "string",
+            "example": "00",
+            "default": "00"
+          },
+          "END_CODIGO": {
+            "type": "object",
+            "example": 1,
+            "nullable": true
+          },
+          "GEN_CODIGO": {
+            "type": "number",
+            "example": 94,
+            "default": 94
+          },
+          "PRO_NCM": {
+            "type": "object",
+            "example": "85362000",
+            "nullable": true
+          },
+          "PRO_TABELA": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "default": "S"
+          },
+          "PAT_CODIGO": {
+            "type": "object",
+            "example": 1,
+            "nullable": true
+          },
+          "PRO_CONCENTRACAO": {
+            "type": "object",
+            "example": "500MG",
+            "nullable": true
+          },
+          "PRO_APLICACAO": {
+            "type": "object",
+            "example": "Uso residencial e comercial",
+            "nullable": true
+          },
+          "PRO_OBS": {
+            "type": "object",
+            "example": "Observação cadastral",
+            "nullable": true
+          },
+          "PRO_ESPECIFICACAO": {
+            "type": "object",
+            "example": "Especificação técnica completa",
+            "nullable": true
+          },
+          "PRO_INFADICIONAIS": {
+            "type": "object",
+            "example": "Informações adicionais",
+            "nullable": true
+          },
+          "PRO_PESO": {
+            "type": "number",
+            "example": 0.25,
+            "default": 0
+          },
+          "PRO_PESOLIQUIDO": {
+            "type": "object",
+            "example": 0.2,
+            "nullable": true
+          },
+          "PRO_ALTURA": {
+            "type": "object",
+            "example": 10,
+            "nullable": true
+          },
+          "PRO_LARGURA": {
+            "type": "object",
+            "example": 5,
+            "nullable": true
+          },
+          "PRO_COMPRIMENTO": {
+            "type": "object",
+            "example": 8,
+            "nullable": true
+          },
+          "PRO_CUBAGEM": {
+            "type": "object",
+            "example": 0.0004,
+            "nullable": true
+          },
+          "PRO_FRACIONADO": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "example": "N"
+          },
+          "PRO_KIT": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "example": "N"
+          },
+          "PRO_BALANCA": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "example": "N"
+          },
+          "PRO_MONTAGEM": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "example": "S"
+          },
+          "PRO_ECOMMERCE": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "example": "N"
+          },
+          "PRO_ATIVOCOMPRAR": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "example": "S"
+          },
+          "PRO_GARANTIAESTENDIDA": {
+            "type": "string",
+            "enum": [
+              "S",
+              "N"
+            ],
+            "example": "N"
+          },
+          "PRO_PRAZOGARANTIA": {
+            "type": "object",
+            "example": 12,
+            "nullable": true
+          },
+          "PRO_IAT": {
+            "type": "string",
+            "example": "T"
+          },
+          "PRO_IPPT": {
+            "type": "string",
+            "example": "T"
+          },
+          "PRO_ROTATIVIDADE": {
+            "type": "string",
+            "example": "A"
+          },
+          "PRO_SEGMENTO": {
+            "type": "string",
+            "example": "1"
+          },
+          "FAB_CODIGO": {
+            "type": "object",
+            "example": "FAB-01",
+            "nullable": true
+          },
+          "PRO_LINK": {
+            "type": "object",
+            "example": "https://exemplo.com/produto",
+            "nullable": true
+          },
+          "PRO_PRCCOMPRA": {
+            "type": "object",
+            "example": 12.72,
+            "nullable": true
+          },
+          "PRO_PRCCOMPRAANT": {
+            "type": "object",
+            "example": 11.41,
+            "nullable": true
+          },
+          "PRO_PRCCOMPRABRUTO": {
+            "type": "object",
+            "example": 12.72,
+            "nullable": true
+          },
+          "PRO_PRCCOMPRAFISCAL": {
+            "type": "object",
+            "example": 12.72,
+            "nullable": true
+          },
+          "PRO_PRCCOMPRALIQUIDO": {
+            "type": "object",
+            "example": 12.72,
+            "nullable": true
+          },
+          "PRO_PRCTRANSFERENCIA": {
+            "type": "object",
+            "example": 13,
+            "nullable": true
+          },
+          "PRO_CUSTOFISCAL": {
+            "type": "object",
+            "example": 16.4889,
+            "nullable": true
+          },
+          "PRO_PRCCUSTO": {
+            "type": "object",
+            "example": 16.4889,
+            "nullable": true
+          },
+          "PRO_PRCVENDALUCROZERO": {
+            "type": "object",
+            "example": 18,
+            "nullable": true
+          },
+          "PRO_ICMS": {
+            "type": "object",
+            "example": 18,
+            "nullable": true
+          },
+          "PRO_IPI": {
+            "type": "object",
+            "example": 0,
+            "nullable": true
+          },
+          "PRO_REDUCAOICMS": {
+            "type": "object",
+            "example": 0,
+            "nullable": true
+          },
+          "PRO_ICMSST": {
+            "type": "object",
+            "example": 0,
+            "nullable": true
+          },
+          "PRO_MAVISTA": {
+            "type": "object",
+            "example": 21,
+            "nullable": true
+          },
+          "PRO_MAPRAZO": {
+            "type": "object",
+            "example": 16,
+            "nullable": true
+          },
+          "PRO_MARKUPMULTIPLICADOR": {
+            "type": "object",
+            "example": 1.5,
+            "nullable": true
+          },
+          "PRO_MARKUPMULTIPLICADOR2": {
+            "type": "object",
+            "example": 1.4,
+            "nullable": true
+          }
+        },
+        "required": [
+          "PRO_DESCRICAO",
+          "GRU_CODIGO"
+        ]
+      },
+      "ProductMutationResponseDto": {
+        "type": "object",
+        "properties": {
+          "PRO_CODIGO": {
+            "type": "string",
+            "example": "101",
+            "description": "Código do produto"
+          },
+          "PRO_DESCRICAO": {
+            "type": "string",
+            "example": "DISJUNTOR MONOPOLAR 50A",
+            "description": "Descrição do produto"
+          },
+          "PRO_DESCFISCAL": {
+            "type": "string",
+            "example": "DISJUNTOR MONOPOLAR 50A",
+            "description": "Descrição fiscal do produto"
+          },
+          "GRU_CODIGO": {
+            "type": "number",
+            "example": 14,
+            "description": "Código do grupo"
+          },
+          "MAR_CODIGO": {
+            "type": "number",
+            "example": 1,
+            "description": "Código da marca"
+          },
+          "CRE_CODIGO": {
+            "type": "number",
+            "example": 0,
+            "description": "Código do fornecedor/credor"
+          },
+          "PRO_SITUACAO": {
+            "type": "string",
+            "example": "A",
+            "description": "Situação (A=Ativo, I=Inativo)"
+          },
+          "PRO_UNIDADE": {
+            "type": "object",
+            "example": "UN",
+            "nullable": true
+          },
+          "PRO_CODIGOBAR": {
+            "type": "object",
+            "example": "7891234567890",
+            "nullable": true
+          },
+          "PRO_PRCCOMPRA": {
+            "type": "object",
+            "example": 12.72,
+            "nullable": true
+          },
+          "PRO_PRCCUSTO": {
+            "type": "object",
+            "example": 16.4889,
+            "nullable": true
+          },
+          "PRO_DATACADASTRO": {
+            "type": "object",
+            "example": "2026-12-28",
+            "nullable": true
+          },
+          "PRO_DATAALTERACAO": {
+            "type": "object",
+            "example": "2026-12-28",
+            "nullable": true
+          }
+        },
+        "required": [
+          "PRO_CODIGO",
+          "PRO_DESCRICAO",
+          "PRO_DESCFISCAL",
+          "GRU_CODIGO",
+          "MAR_CODIGO",
+          "CRE_CODIGO",
+          "PRO_SITUACAO"
+        ]
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {
+          "PRO_DESCRICAO": {
+            "type": "string",
+            "example": "DISJUNTOR MONOPOLAR 50A"
+          },
+          "PRO_DESCFISCAL": {
+            "type": "string",
+            "example": "DISJUNTOR MONOPOLAR 50A"
+          },
+          "GRU_CODIGO": {
+            "type": "number",
+            "example": 14
+          },
+          "MAR_CODIGO": {
+            "type": "number",
+            "example": 1
+          },
+          "CRE_CODIGO": {
+            "type": "number",
+            "example": 0
+          },
+          "PRO_SITUACAO": {
+            "type": "string",
+            "enum": [
+              "A",
+              "I"
+            ],
+            "example": "I",
+            "description": "Situação do produto: A = Ativo, I = Inativo (use I para inativar)"
+          },
+          "PRO_UNIDADE": {
+            "type": "string",
+            "example": "UN"
+          },
+          "PRO_CODIGOBAR": {
+            "type": "object",
+            "example": "7891234567890",
+            "nullable": true
+          },
+          "PRO_PRCCOMPRA": {
+            "type": "object",
+            "example": 12.72,
+            "nullable": true
+          },
+          "PRO_PRCCUSTO": {
+            "type": "object",
+            "example": 16.4889,
+            "nullable": true
+          }
+        }
+      },
+      "ProductStorePriceItemDto": {
+        "type": "object",
+        "properties": {
+          "LOJ_CODIGO": {
+            "type": "number",
+            "example": 1,
+            "description": "Código da loja (LOJ_CODIGO)"
+          },
+          "PRO_PRECO1": {
+            "type": "object",
+            "example": 29.9,
+            "description": "Preço tabela 1"
+          },
+          "PRO_PRECO2": {
+            "type": "object",
+            "example": 27.9,
+            "description": "Preço tabela 2"
+          },
+          "PRO_PRECOP1": {
+            "type": "object",
+            "example": 25,
+            "description": "Preço promocional tabela 1"
+          },
+          "PRO_DESCONTO1": {
+            "type": "object",
+            "example": 2,
+            "description": "Valor de desconto tabela 1"
+          },
+          "PRO_PERCDESC1": {
+            "type": "object",
+            "example": 5,
+            "description": "Percentual de desconto tabela 1"
+          },
+          "PRO_COMISSAO1": {
+            "type": "object",
+            "example": 3,
+            "description": "Comissão tabela 1"
+          },
+          "PRO_PRECOMINIMO": {
+            "type": "object",
+            "example": 22,
+            "description": "Preço mínimo permitido"
+          },
+          "EST_DTINIPROMOCAO": {
+            "type": "object",
+            "example": "2026-01-01",
+            "nullable": true
+          },
+          "EST_DTFINPROMOCAO": {
+            "type": "object",
+            "example": "2026-01-31",
+            "nullable": true
+          },
+          "PRO_RUA": {
+            "type": "object",
+            "example": "A-01",
+            "nullable": true
+          },
+          "PRO_ENDERECO": {
+            "type": "object",
+            "example": "P-02",
+            "nullable": true
+          }
+        },
+        "required": [
+          "LOJ_CODIGO"
+        ]
+      },
+      "UpdateProductPricesDto": {
+        "type": "object",
+        "properties": {
+          "PRECOS": {
+            "description": "Lista de configurações de preços e parâmetros comerciais/fiscais por loja. Campos de saldo de estoque são proibidos.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductStorePriceItemDto"
+            }
+          }
+        },
+        "required": [
+          "PRECOS"
+        ]
+      },
+      "ProductPricesStoreResultDto": {
+        "type": "object",
+        "properties": {
+          "LOJ_CODIGO": {
+            "type": "number",
+            "example": 1,
+            "description": "Código da loja"
+          },
+          "PRO_PRECO1": {
+            "type": "object",
+            "example": 29.9,
+            "nullable": true
+          },
+          "PRO_PRECO2": {
+            "type": "object",
+            "example": 27.9,
+            "nullable": true
+          },
+          "EST_DTALTERACAO": {
+            "type": "object",
+            "example": "2026-12-28",
+            "nullable": true
+          }
+        },
+        "required": [
+          "LOJ_CODIGO"
+        ]
+      },
+      "ProductPricesMutationResponseDto": {
+        "type": "object",
+        "properties": {
+          "PRO_CODIGO": {
+            "type": "string",
+            "example": "101",
+            "description": "Código do produto"
+          },
+          "PRECOS": {
+            "description": "Preços atualizados por loja",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductPricesStoreResultDto"
+            }
+          }
+        },
+        "required": [
+          "PRO_CODIGO",
+          "PRECOS"
         ]
       },
       "ProductBrandResponseDto": {
@@ -7467,6 +8261,24 @@
             "example": "11988887777",
             "description": "Telefone"
           },
+          "CLI_CELULAR": {
+            "type": "object",
+            "example": "11999998888",
+            "description": "Celular principal",
+            "nullable": true
+          },
+          "CLI_CELULAR2": {
+            "type": "object",
+            "example": "11977776666",
+            "description": "Celular secundário / alternativo",
+            "nullable": true
+          },
+          "CLI_FAX": {
+            "type": "object",
+            "example": "1133334444",
+            "description": "Fax / Telefone secundário",
+            "nullable": true
+          },
           "CLI_EMAIL": {
             "type": "string",
             "example": "maria@exemplo.com",
@@ -7556,6 +8368,24 @@
             "type": "string",
             "example": "11988887777",
             "description": "Telefone"
+          },
+          "CLI_CELULAR": {
+            "type": "object",
+            "example": "11999998888",
+            "description": "Celular principal",
+            "nullable": true
+          },
+          "CLI_CELULAR2": {
+            "type": "object",
+            "example": "11977776666",
+            "description": "Celular secundário / alternativo",
+            "nullable": true
+          },
+          "CLI_FAX": {
+            "type": "object",
+            "example": "1133334444",
+            "description": "Fax / Telefone secundário",
+            "nullable": true
           },
           "CLI_EMAIL": {
             "type": "string",

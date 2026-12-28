@@ -1,5 +1,45 @@
 [
   {
+    "version": "1.22.0",
+    "date": "2026-12-28",
+    "title": "include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses e melhorias",
+    "summary": "Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Clientes, Catálogo de Produtos.",
+    "highlights": [
+      "include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses",
+      "Inclusão de product creation, update, and store prices endpoints"
+    ],
+    "items": [
+      {
+        "module": "Clientes",
+        "type": "feature",
+        "title": "include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses",
+        "description": "Atualização no módulo de Clientes: include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses",
+        "commitHash": "7c4ac03"
+      },
+      {
+        "module": "Catálogo de Produtos",
+        "type": "feature",
+        "title": "Inclusão de product creation, update, and store prices endpoints",
+        "description": "Atualização no módulo de Catálogo de Produtos: add product creation, update, and store prices endpoints.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "add product creation, update, and store prices endpoints",
+        "commitHash": "be0a41e"
+      },
+      {
+        "module": "Clientes",
+        "type": "fix",
+        "title": "Remoção de CLI_WHATSEXPLICEN from client responses",
+        "description": "Atualização no módulo de Clientes: remove CLI_WHATSEXPLICEN from client responses.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "remove CLI_WHATSEXPLICEN from client responses",
+        "commitHash": "99bc305"
+      }
+    ],
+    "totalChanges": 3
+  },
+  {
     "version": "1.21.4",
     "date": "2026-12-01",
     "title": "Correções de estabilidade e aprimoramentos",

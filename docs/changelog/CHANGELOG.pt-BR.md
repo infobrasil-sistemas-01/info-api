@@ -6,6 +6,24 @@ Para visualizar a versão interativa com busca em tempo real, acesse o portal we
 
 ---
 
+## [v1.22.0] - 2026-12-28
+
+### 📌 include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses e melhorias
+> Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Clientes, Catálogo de Produtos.
+
+**Destaques:**
+- ⭐ include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses
+- ⭐ Inclusão de product creation, update, and store prices endpoints
+
+#### 🚀 Novidades & Melhorias
+- **[Clientes]** include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses: Atualização no módulo de Clientes: include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses.
+- **[Catálogo de Produtos]** Inclusão de product creation, update, and store prices endpoints: Atualização no módulo de Catálogo de Produtos: add product creation, update, and store prices endpoints.
+
+#### 🛠️ Correções & Estabilidade
+- **[Clientes]** Remoção de CLI_WHATSEXPLICEN from client responses: Atualização no módulo de Clientes: remove CLI_WHATSEXPLICEN from client responses.
+
+---
+
 ## [v1.21.4] - 2026-12-01
 
 ### 📌 Correções de estabilidade e aprimoramentos

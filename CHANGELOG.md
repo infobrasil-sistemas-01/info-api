@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.22.0](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.21.4...v1.22.0) (2026-12-28)
+
+
+### Features
+
+* **client:** include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses ([7c4ac03](https://github.com/infobrasil-sistemas-01/info-api/commit/7c4ac03c4ac62a92cb32d26a47b0517e35e3c772))
+* **product:** add product creation, update, and store prices endpoints ([be0a41e](https://github.com/infobrasil-sistemas-01/info-api/commit/be0a41e7aab39ba6031d23b7a8968a0a723c9d92))
+
+
+### Bug Fixes
+
+* **client:** remove CLI_WHATSEXPLICEN from client responses ([99bc305](https://github.com/infobrasil-sistemas-01/info-api/commit/99bc30519b6c9b46c9504682d3cde603dd25ea72))
+
 ## [1.21.4](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.21.3...v1.21.4) (2026-12-01)
 
 
