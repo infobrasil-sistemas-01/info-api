@@ -1,6 +1,9 @@
 import {
+  Body,
   Controller,
   Get,
+  Patch,
+  Post,
   UseGuards,
   Req,
   Query,
@@ -24,12 +27,19 @@ import { ProductService } from './product.service';
 import { PermissionsGuard } from 'src/infra/rbac/permissions.guard';
 import { RequirePermissions } from 'src/infra/rbac/permissions.decorator';
 import { IncludeCount } from 'src/common/decorators/include-count.decorator';
-import { ProductResponseDto } from './dto/product-response.dto';
+import {
+  ProductMutationResponseDto,
+  ProductPricesMutationResponseDto,
+  ProductResponseDto,
+} from './dto/product-response.dto';
 import { ProductStockResponseDto } from './dto/product-stock-response.dto';
 
 import { GetProductsQueryDto } from './dto/get-products-query.dto';
 import { GetProductStockQueryDto } from './dto/get-product-stock-query.dto';
 import { GetProductQueryDto } from './dto/get-product-query.dto';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { UpdateProductPricesDto } from './dto/update-product-prices.dto';
 
 @Controller('products')
 export class ProductController {
@@ -354,5 +364,122 @@ export class ProductController {
     }
 
     return product;
+  }
+
+  @Post()
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions({ allOf: ['tenant.products.create'] })
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Cadastrar novo produto',
+    description:
+      'Cria um novo produto na tabela PRODUTOS (apenas dados cadastrais e custos). O PRO_CODIGO é gerado automaticamente via GEN_CODIGOPRO caso omitido, e a tabela ESTOQUE é criada automaticamente pela trigger do banco. Para configurar preços por loja, utilize PATCH /products/:id/prices.',
+    tags: ['Product'],
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Produto cadastrado com sucesso.',
+    type: ProductMutationResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Payload inválido.' })
+  @ApiResponse({ status: 401, description: 'Token inválido ou ausente.' })
+  @ApiResponse({
+    status: 409,
+    description: 'PRO_CODIGO já cadastrado.',
+  })
+  createProduct(
+    @Req() req: ReqWithAuthContext,
+    @Body() body: CreateProductDto,
+  ) {
+    const { credentialsId, usuCodigo } = req.authContext || {};
+    if (!credentialsId) {
+      throw new Error('Credentials ID not found in token');
+    }
+
+    return this.productService.create(credentialsId, usuCodigo, body);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions({ allOf: ['tenant.products.update'] })
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Atualizar dados cadastrais de um produto',
+    description:
+      'Atualiza parcialmente dados cadastrais e custos de um produto na tabela PRODUTOS. Para inativar, envie PRO_SITUACAO = "I". Não há exclusão física (DELETE).',
+    tags: ['Product'],
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    description: 'Código do produto (PRO_CODIGO)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Produto atualizado com sucesso.',
+    type: ProductMutationResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Payload ou código inválido.' })
+  @ApiResponse({ status: 404, description: 'Produto não encontrado.' })
+  updateProduct(
+    @Req() req: ReqWithAuthContext,
+    @Param('id') id: string,
+    @Body() body: UpdateProductDto,
+  ) {
+    const { credentialsId, usuCodigo } = req.authContext || {};
+    if (!credentialsId) {
+      throw new Error('Credentials ID not found in token');
+    }
+
+    return this.productService.update(credentialsId, usuCodigo, id, body);
+  }
+
+  @Patch(':id/prices')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions({ allOf: ['tenant.products.update'] })
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Atualizar preços e parâmetros comerciais por loja',
+    description:
+      'Atualiza tabelas de preços (1..12), descontos, promoções, comissões, limites de preço e tributação de venda na tabela ESTOQUE para uma ou mais lojas (LOJ_CODIGO). Campos de saldo/quantidade de estoque são proibidos.',
+    tags: ['Product'],
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    description: 'Código do produto (PRO_CODIGO)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Preços atualizados com sucesso.',
+    type: ProductPricesMutationResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Payload inválido.' })
+  @ApiResponse({
+    status: 403,
+    description: 'Operador H2M não autorizado a alterar outra filial.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Produto ou registro de estoque da loja não encontrado.',
+  })
+  updateProductPrices(
+    @Req() req: ReqWithAuthContext,
+    @Param('id') id: string,
+    @Body() body: UpdateProductPricesDto,
+  ) {
+    const { credentialsId, storeId, type, usuCodigo } = req.authContext || {};
+    if (!credentialsId) {
+      throw new Error('Credentials ID not found in token');
+    }
+
+    return this.productService.updatePrices(
+      credentialsId,
+      storeId,
+      type,
+      usuCodigo,
+      id,
+      body,
+    );
   }
 }

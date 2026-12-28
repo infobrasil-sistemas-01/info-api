@@ -228,3 +228,75 @@ export class ProductGroupResponseDto {
   @ApiProperty({ example: 'Grupo Exemplo', description: 'Descrição do grupo' })
   GRU_DESCRICAO: string;
 }
+
+export class ProductMutationResponseDto {
+  @ApiProperty({ example: '101', description: 'Código do produto' })
+  PRO_CODIGO: string;
+
+  @ApiProperty({
+    example: 'DISJUNTOR MONOPOLAR 50A',
+    description: 'Descrição do produto',
+  })
+  PRO_DESCRICAO: string;
+
+  @ApiProperty({
+    example: 'DISJUNTOR MONOPOLAR 50A',
+    description: 'Descrição fiscal do produto',
+  })
+  PRO_DESCFISCAL: string;
+
+  @ApiProperty({ example: 14, description: 'Código do grupo' })
+  GRU_CODIGO: number;
+
+  @ApiProperty({ example: 1, description: 'Código da marca' })
+  MAR_CODIGO: number;
+
+  @ApiProperty({ example: 0, description: 'Código do fornecedor/credor' })
+  CRE_CODIGO: number;
+
+  @ApiProperty({ example: 'A', description: 'Situação (A=Ativo, I=Inativo)' })
+  PRO_SITUACAO: string;
+
+  @ApiPropertyOptional({ example: 'UN', nullable: true })
+  PRO_UNIDADE?: string | null;
+
+  @ApiPropertyOptional({ example: '7891234567890', nullable: true })
+  PRO_CODIGOBAR?: string | null;
+
+  @ApiPropertyOptional({ example: 12.72, nullable: true })
+  PRO_PRCCOMPRA?: number | null;
+
+  @ApiPropertyOptional({ example: 16.4889, nullable: true })
+  PRO_PRCCUSTO?: number | null;
+
+  @ApiPropertyOptional({ example: '2026-12-28', nullable: true })
+  PRO_DATACADASTRO?: string | null;
+
+  @ApiPropertyOptional({ example: '2026-12-28', nullable: true })
+  PRO_DATAALTERACAO?: string | null;
+}
+
+export class ProductPricesStoreResultDto {
+  @ApiProperty({ example: 1, description: 'Código da loja' })
+  LOJ_CODIGO: number;
+
+  @ApiPropertyOptional({ example: 29.9, nullable: true })
+  PRO_PRECO1?: number | null;
+
+  @ApiPropertyOptional({ example: 27.9, nullable: true })
+  PRO_PRECO2?: number | null;
+
+  @ApiPropertyOptional({ example: '2026-12-28', nullable: true })
+  EST_DTALTERACAO?: string | null;
+}
+
+export class ProductPricesMutationResponseDto {
+  @ApiProperty({ example: '101', description: 'Código do produto' })
+  PRO_CODIGO: string;
+
+  @ApiProperty({
+    type: [ProductPricesStoreResultDto],
+    description: 'Preços atualizados por loja',
+  })
+  PRECOS: ProductPricesStoreResultDto[];
+}

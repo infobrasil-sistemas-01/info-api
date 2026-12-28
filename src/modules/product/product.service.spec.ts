@@ -1,5 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ProductService } from './product.service';
 import { TenantConnectionService } from 'src/infra/database/tenant-connection.service';
 
@@ -7,8 +12,15 @@ describe('ProductService', () => {
   let service: ProductService;
   let mockTenantConnection: any;
 
+  const mockTransaction = {
+    query: jest.fn(),
+    commit: jest.fn((cb: Function) => cb(null)),
+    rollback: jest.fn((cb: Function) => cb(null)),
+  };
+
   const mockConnection = {
     query: jest.fn(),
+    startTransaction: jest.fn((cb: Function) => cb(null, mockTransaction)),
   };
 
   beforeAll(async () => {
@@ -562,6 +574,153 @@ describe('ProductService', () => {
       await expect(service.get('cred-1', 1, 1, 10)).rejects.toThrow(
         'Connection lost',
       );
+    });
+  });
+
+  describe('create', () => {
+    it('should generate PRO_CODIGO via GEN_CODIGOPRO when omitted and fallback PRO_DESCFISCAL', async () => {
+      mockTransaction.query.mockImplementation(
+        (sql: string, params: any[], cb: Function) => {
+          if (sql.includes('GEN_ID(GEN_CODIGOPRO, 1)')) {
+            return cb(null, [{ ID: 5501 }]);
+          }
+          if (sql.startsWith('INSERT INTO PRODUTOS')) {
+            return cb(null, []);
+          }
+          if (sql.includes('FROM PRODUTOS')) {
+            return cb(null, [
+              {
+                PRO_CODIGO: '5501',
+                PRO_DESCRICAO: 'CABO FLEXIVEL 2.5MM',
+                PRO_DESCFISCAL: 'CABO FLEXIVEL 2.5MM',
+                GRU_CODIGO: 10,
+              },
+            ]);
+          }
+          return cb(null, []);
+        },
+      );
+
+      const result = await service.create('cred-1', 19, {
+        PRO_DESCRICAO: 'CABO FLEXIVEL 2.5MM',
+        GRU_CODIGO: 10,
+        MAR_CODIGO: 1,
+        CRE_CODIGO: 0,
+        PRO_UNIDADE: 'UN',
+        PRO_SITUACAO: 'A',
+        PRO_TIPO: 'P',
+        PRO_TIPOITEM: '00',
+        GEN_CODIGO: 94,
+        PRO_TABELA: 'S',
+        PRO_PESO: 0,
+      });
+
+      expect(result.PRO_CODIGO).toBe('5501');
+      expect(result.PRO_DESCFISCAL).toBe('CABO FLEXIVEL 2.5MM');
+      expect(mockTransaction.commit).toHaveBeenCalled();
+    });
+
+    it('should throw ConflictException when explicit PRO_CODIGO already exists', async () => {
+      mockTransaction.query.mockImplementationOnce(
+        (_sql: string, _params: any[], cb: Function) => {
+          cb(null, [{ PRO_CODIGO: '7891234567890' }]);
+        },
+      );
+
+      await expect(
+        service.create('cred-1', 19, {
+          PRO_CODIGO: '7891234567890',
+          PRO_DESCRICAO: 'CABO FLEXIVEL 2.5MM',
+          GRU_CODIGO: 10,
+          MAR_CODIGO: 1,
+          CRE_CODIGO: 0,
+          PRO_UNIDADE: 'UN',
+          PRO_SITUACAO: 'A',
+          PRO_TIPO: 'P',
+          PRO_TIPOITEM: '00',
+          GEN_CODIGO: 94,
+          PRO_TABELA: 'S',
+          PRO_PESO: 0,
+        }),
+      ).rejects.toThrow(ConflictException);
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+  });
+
+  describe('update', () => {
+    it('should update PRODUTOS fields including inactivation PRO_SITUACAO = I', async () => {
+      mockTransaction.query.mockImplementation(
+        (sql: string, _params: any[], cb: Function) => {
+          if (sql.startsWith('SELECT FIRST 1 PRO_CODIGO FROM PRODUTOS')) {
+            return cb(null, [{ PRO_CODIGO: '5501' }]);
+          }
+          if (sql.startsWith('UPDATE PRODUTOS')) {
+            return cb(null, []);
+          }
+          return cb(null, [{ PRO_CODIGO: '5501', PRO_SITUACAO: 'I' }]);
+        },
+      );
+
+      const result = await service.update('cred-1', 19, '5501', {
+        PRO_SITUACAO: 'I',
+      });
+
+      expect(result.PRO_SITUACAO).toBe('I');
+      expect(mockTransaction.commit).toHaveBeenCalled();
+    });
+
+    it('should throw NotFoundException when product does not exist', async () => {
+      mockTransaction.query.mockImplementationOnce(
+        (_sql: string, _params: any[], cb: Function) => cb(null, []),
+      );
+
+      await expect(
+        service.update('cred-1', 19, '99999', { PRO_SITUACAO: 'I' }),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('updatePrices', () => {
+    it('should update ESTOQUE prices per store without touching stock balances', async () => {
+      mockTransaction.query.mockImplementation(
+        (sql: string, params: any[], cb: Function) => {
+          if (sql.includes('FROM PRODUTOS')) {
+            return cb(null, [{ PRO_CODIGO: '5501' }]);
+          }
+          if (sql.includes('SELECT FIRST 1 EST_NUMERO FROM ESTOQUE')) {
+            return cb(null, [{ EST_NUMERO: 100 }]);
+          }
+          if (sql.startsWith('UPDATE ESTOQUE')) {
+            expect(sql).not.toContain('EST_ATUAL');
+            expect(sql).not.toContain('EST_APOIO');
+            expect(sql).not.toContain('EST_FISICO');
+            return cb(null, []);
+          }
+          return cb(null, [
+            {
+              LOJ_CODIGO: params[1],
+              PRO_PRECO1: 29.9,
+              EST_DTALTERACAO: '2026-12-28',
+            },
+          ]);
+        },
+      );
+
+      const result = await service.updatePrices('cred-1', 1, 'M2M', 19, '5501', {
+        PRECOS: [{ LOJ_CODIGO: 1, PRO_PRECO1: 29.9 }],
+      });
+
+      expect(result.PRO_CODIGO).toBe('5501');
+      expect(result.PRECOS).toHaveLength(1);
+      expect(mockTransaction.commit).toHaveBeenCalled();
+    });
+
+    it('should throw ForbiddenException when H2M operator tries to update another store', async () => {
+      await expect(
+        service.updatePrices('cred-1', 1, 'H2M', 19, '5501', {
+          PRECOS: [{ LOJ_CODIGO: 2, PRO_PRECO1: 29.9 }],
+        }),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 });

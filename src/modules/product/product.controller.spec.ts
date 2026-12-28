@@ -17,6 +17,9 @@ describe('ProductController', () => {
     get: jest.fn(),
     getUnique: jest.fn(),
     getStock: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+    updatePrices: jest.fn(),
   };
 
   const mockReq = {
@@ -404,6 +407,52 @@ describe('ProductController', () => {
         undefined,
         false,
       );
+    });
+  });
+
+  describe('createProduct', () => {
+    it('should delegate product creation to productService.create', async () => {
+      const dto = { PRO_DESCRICAO: 'PRODUTO TESTE', GRU_CODIGO: 1 } as any;
+      mockProductService.create.mockResolvedValue({ PRO_CODIGO: '101', ...dto });
+
+      const result = await controller.createProduct(mockReq, dto);
+
+      expect(productService.create).toHaveBeenCalledWith('cred-1', undefined, dto);
+      expect(result.PRO_CODIGO).toBe('101');
+    });
+  });
+
+  describe('updateProduct', () => {
+    it('should delegate product update to productService.update', async () => {
+      const dto = { PRO_SITUACAO: 'I' } as any;
+      mockProductService.update.mockResolvedValue({ PRO_CODIGO: '101', PRO_SITUACAO: 'I' });
+
+      const result = await controller.updateProduct(mockReq, '101', dto);
+
+      expect(productService.update).toHaveBeenCalledWith('cred-1', undefined, '101', dto);
+      expect(result.PRO_SITUACAO).toBe('I');
+    });
+  });
+
+  describe('updateProductPrices', () => {
+    it('should delegate price updates to productService.updatePrices', async () => {
+      const dto = { PRECOS: [{ LOJ_CODIGO: 1, PRO_PRECO1: 29.9 }] } as any;
+      mockProductService.updatePrices.mockResolvedValue({
+        PRO_CODIGO: '101',
+        PRECOS: [{ LOJ_CODIGO: 1, PRO_PRECO1: 29.9 }],
+      });
+
+      const result = await controller.updateProductPrices(mockReq, '101', dto);
+
+      expect(productService.updatePrices).toHaveBeenCalledWith(
+        'cred-1',
+        1,
+        undefined,
+        undefined,
+        '101',
+        dto,
+      );
+      expect(result.PRO_CODIGO).toBe('101');
     });
   });
 });
