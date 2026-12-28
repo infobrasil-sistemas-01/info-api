@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.22.2",
+    "date": "2026-12-28",
+    "title": "Atualizações da Versão 1.22.2",
+    "summary": "Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de .",
+    "highlights": [],
+    "items": [],
+    "totalChanges": 0
+  },
+  {
     "version": "1.22.1",
     "date": "2026-12-28",
     "title": "Inclusão de create and update endpoints for account-receivable and account-payable e melhorias",

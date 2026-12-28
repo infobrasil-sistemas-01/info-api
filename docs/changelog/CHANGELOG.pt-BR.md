@@ -6,6 +6,13 @@ Para visualizar a versão interativa com busca em tempo real, acesse o portal we
 
 ---
 
+## [v1.22.2] - 2026-12-28
+
+### 📌 Atualizações da Versão 1.22.2
+> Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de .
+
+---
+
 ## [v1.22.1] - 2026-12-28
 
 ### 📌 Inclusão de create and update endpoints for account-receivable and account-payable e melhorias
