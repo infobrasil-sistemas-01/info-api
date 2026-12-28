@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.22.1](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.0...v1.22.1) (2026-12-28)
+
+
+### Features
+
+* **financial:** add create and update endpoints for account-receivable and account-payable ([ac2887d](https://github.com/infobrasil-sistemas-01/info-api/commit/ac2887d2237ae18af4a34e87e2172c4ecd999f72))
+
 ## [1.22.0](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.21.4...v1.22.0) (2026-12-28)
 
 

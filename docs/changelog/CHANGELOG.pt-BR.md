@@ -6,6 +6,19 @@ Para visualizar a versão interativa com busca em tempo real, acesse o portal we
 
 ---
 
+## [v1.22.1] - 2026-12-28
+
+### 📌 Inclusão de create and update endpoints for account-receivable and account-payable e melhorias
+> Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Geral.
+
+**Destaques:**
+- ⭐ Inclusão de create and update endpoints for account-receivable and account-payable
+
+#### 🚀 Novidades & Melhorias
+- **[Geral]** Inclusão de create and update endpoints for account-receivable and account-payable: Atualização no módulo de Geral: add create and update endpoints for account-receivable and account-payable.
+
+---
+
 ## [v1.22.0] - 2026-12-28
 
 ### 📌 include CLI_CELULAR, CLI_CELULAR2, CLI_FAX and CLI_WHATSEXPLICEN in client responses e melhorias
