@@ -1,8 +1,20 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { AccountReceivableService } from './account-receivable.service';
 import {
   ApiBearerAuth,
   ApiOperation,
+  ApiParam,
   ApiQuery,
   ApiResponse,
 } from '@nestjs/swagger';
@@ -13,6 +25,8 @@ import {
 import { PermissionsGuard } from 'src/infra/rbac/permissions.guard';
 import { RequirePermissions } from 'src/infra/rbac/permissions.decorator';
 import { GetAccountReceivablesQueryDto } from './dto/get-account-receivables-query.dto';
+import { CreateAccountReceivableDto } from './dto/create-account-receivable.dto';
+import { UpdateAccountReceivableDto } from './dto/update-account-receivable.dto';
 
 @Controller('/account-receivable')
 export class AccountReceivableController {
@@ -139,6 +153,93 @@ export class AccountReceivableController {
       params.situation,
       params.startDate,
       params.endDate,
+    );
+  }
+
+  @Post()
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions({ allOf: ['tenant.account-receivable.create'] })
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Criar conta a receber',
+    description:
+      'Cria um novo título em CONTASRECEBER gerando REC_NUMERO via GEN_NUMEROREC. Defaults automáticos quando omitidos: REC_DATALANC = data atual (America/Sao_Paulo), REC_VALORORIG = REC_VALOR e REC_DATAVENCORIG = REC_DATAVENC.',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Conta a receber criada com sucesso.',
+  })
+  @ApiResponse({ status: 400, description: 'Payload inválido.' })
+  @ApiResponse({
+    status: 403,
+    description: 'Operador H2M não autorizado para outra filial.',
+  })
+  create(
+    @Req() req: ReqWithAuthContext,
+    @Body() body: CreateAccountReceivableDto,
+  ) {
+    const { credentialsId, storeId, type, usuCodigo } = req.authContext || {};
+    if (!credentialsId) {
+      throw new Error('Credentials ID not found in token');
+    }
+
+    return this.accountReceivableService.create(
+      credentialsId,
+      storeId,
+      type,
+      usuCodigo,
+      body,
+    );
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions({ allOf: ['tenant.account-receivable.update'] })
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Atualizar conta a receber',
+    description:
+      'Atualiza parcialmente um título em CONTASRECEBER. Títulos já liquidados (REC_SITUACAO = "L") são absolutamente bloqueados para edição. Não há endpoint DELETE.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    description: 'Número da conta a receber (REC_NUMERO)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Conta a receber atualizada com sucesso.',
+  })
+  @ApiResponse({ status: 400, description: 'Payload inválido.' })
+  @ApiResponse({
+    status: 403,
+    description: 'Operador H2M não autorizado para outra filial.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Conta a receber não encontrada.',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Título já liquidado (REC_SITUACAO = "L") não pode ser alterado.',
+  })
+  update(
+    @Req() req: ReqWithAuthContext,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateAccountReceivableDto,
+  ) {
+    const { credentialsId, storeId, type, usuCodigo } = req.authContext || {};
+    if (!credentialsId) {
+      throw new Error('Credentials ID not found in token');
+    }
+
+    return this.accountReceivableService.update(
+      credentialsId,
+      storeId,
+      type,
+      usuCodigo,
+      id,
+      body,
     );
   }
 }

@@ -1,9 +1,12 @@
 import type { ReqWithAuthContext } from './../auth/guards/jwt-auth.guard';
 import {
+  Body,
   Controller,
   Get,
   Param,
   ParseIntPipe,
+  Patch,
+  Post,
   Query,
   Req,
   UseGuards,
@@ -23,6 +26,8 @@ import {
   AccountPayableSummaryResponseDto,
 } from './dto/account-payable-response.dto';
 import { AccountPayableQueryDto } from './dto/account-payable-query.dto';
+import { CreateAccountPayableDto } from './dto/create-account-payable.dto';
+import { UpdateAccountPayableDto } from './dto/update-account-payable.dto';
 
 @Controller('account-payable')
 export class AccountPayableController {
@@ -104,5 +109,94 @@ export class AccountPayableController {
     }
 
     return this.accountPayableService.getById(credentialsId, id);
+  }
+
+  @Post()
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions({ allOf: ['tenant.account-payable.create'] })
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Criar conta a pagar',
+    description:
+      'Cria um novo título em CONTASPAGAR gerando PAG_NUMERO via GEN_NUMEROPAG. Defaults automáticos quando omitidos: PAG_DATAMOV = data atual (America/Sao_Paulo), PAG_DATACOMPETENCIA = PAG_DATAMOV e PAG_TOTAL = PAG_VALOR + (PAG_VALORACRESCIMO ?? 0) + (PAG_VALORMULTA ?? 0) - (PAG_VRDESCACRESC ?? 0).',
+    tags: ['Account Payable'],
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Conta a pagar criada com sucesso.',
+  })
+  @ApiResponse({ status: 400, description: 'Payload inválido.' })
+  @ApiResponse({
+    status: 403,
+    description: 'Operador H2M não autorizado para outra filial.',
+  })
+  createAccountPayable(
+    @Req() req: ReqWithAuthContext,
+    @Body() body: CreateAccountPayableDto,
+  ) {
+    const { credentialsId, storeId, type, usuCodigo } = req.authContext || {};
+    if (!credentialsId) {
+      throw new Error('Credentials ID not found in token');
+    }
+
+    return this.accountPayableService.create(
+      credentialsId,
+      storeId,
+      type,
+      usuCodigo,
+      body,
+    );
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions({ allOf: ['tenant.account-payable.update'] })
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Atualizar conta a pagar',
+    description:
+      'Atualiza parcialmente um título em CONTASPAGAR. Títulos já liquidados (PAG_SITUACAO = "L") são absolutamente bloqueados para edição. Não há endpoint DELETE.',
+    tags: ['Account Payable'],
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    description: 'Número da conta a pagar (PAG_NUMERO)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Conta a pagar atualizada com sucesso.',
+  })
+  @ApiResponse({ status: 400, description: 'Payload inválido.' })
+  @ApiResponse({
+    status: 403,
+    description: 'Operador H2M não autorizado para outra filial.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Conta a pagar não encontrada.',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Título já liquidado (PAG_SITUACAO = "L") não pode ser alterado.',
+  })
+  updateAccountPayable(
+    @Req() req: ReqWithAuthContext,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateAccountPayableDto,
+  ) {
+    const { credentialsId, storeId, type, usuCodigo } = req.authContext || {};
+    if (!credentialsId) {
+      throw new Error('Credentials ID not found in token');
+    }
+
+    return this.accountPayableService.update(
+      credentialsId,
+      storeId,
+      type,
+      usuCodigo,
+      id,
+      body,
+    );
   }
 }

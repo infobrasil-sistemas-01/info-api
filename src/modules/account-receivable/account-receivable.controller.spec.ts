@@ -10,6 +10,8 @@ describe('AccountReceivableController', () => {
 
   const mockAccountReceivableService = {
     get: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
   };
 
   const mockReq = {
@@ -223,6 +225,30 @@ describe('AccountReceivableController', () => {
       const result = await controller.get(mockReq, { clientId: 999 });
 
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('create', () => {
+    it('should delegate creation to accountReceivableService.create', async () => {
+      const dto = { REC_DOC: 'NF-1', CLI_CODIGO: 1, REC_DATAVENC: '2026-12-31', REC_VALOR: 100 } as any;
+      mockAccountReceivableService.create.mockResolvedValue({ REC_NUMERO: 10, ...dto });
+
+      const result = await controller.create(mockReq, dto);
+
+      expect(accountReceivableService.create).toHaveBeenCalledWith('cred-1', 1, undefined, undefined, dto);
+      expect(result.REC_NUMERO).toBe(10);
+    });
+  });
+
+  describe('update', () => {
+    it('should delegate update to accountReceivableService.update', async () => {
+      const dto = { REC_VALOR: 200 } as any;
+      mockAccountReceivableService.update.mockResolvedValue({ REC_NUMERO: 10, REC_VALOR: 200 });
+
+      const result = await controller.update(mockReq, 10, dto);
+
+      expect(accountReceivableService.update).toHaveBeenCalledWith('cred-1', 1, undefined, undefined, 10, dto);
+      expect(result.REC_VALOR).toBe(200);
     });
   });
 });

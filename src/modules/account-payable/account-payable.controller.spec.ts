@@ -11,6 +11,8 @@ describe('AccountPayableController', () => {
   const mockService = {
     get: jest.fn(),
     getById: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
   };
 
   const mockReq = {
@@ -76,6 +78,30 @@ describe('AccountPayableController', () => {
 
       expect(service.getById).toHaveBeenCalledWith('cred-1', 1);
       expect(result).toEqual({ PAG_NUMERO: 1, PAG_VALOR: 100 });
+    });
+  });
+
+  describe('createAccountPayable', () => {
+    it('should delegate creation to service.create', async () => {
+      const dto = { CRE_CODIGO: 200, PAG_VALOR: 100, PAG_DATAVENC: '2026-12-31' } as any;
+      mockService.create.mockResolvedValue({ PAG_NUMERO: 20, ...dto });
+
+      const result = await controller.createAccountPayable(mockReq, dto);
+
+      expect(service.create).toHaveBeenCalledWith('cred-1', undefined, undefined, undefined, dto);
+      expect(result.PAG_NUMERO).toBe(20);
+    });
+  });
+
+  describe('updateAccountPayable', () => {
+    it('should delegate update to service.update', async () => {
+      const dto = { PAG_VALOR: 250 } as any;
+      mockService.update.mockResolvedValue({ PAG_NUMERO: 20, PAG_VALOR: 250 });
+
+      const result = await controller.updateAccountPayable(mockReq, 20, dto);
+
+      expect(service.update).toHaveBeenCalledWith('cred-1', undefined, undefined, undefined, 20, dto);
+      expect(result.PAG_VALOR).toBe(250);
     });
   });
 });

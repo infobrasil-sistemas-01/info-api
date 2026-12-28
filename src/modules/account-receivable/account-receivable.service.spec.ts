@@ -1,5 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { AccountReceivableService } from './account-receivable.service';
 import { TenantConnectionService } from 'src/infra/database/tenant-connection.service';
 
@@ -7,8 +12,15 @@ describe('AccountReceivableService', () => {
   let service: AccountReceivableService;
   let mockTenantConnection: any;
 
+  const mockTransaction = {
+    query: jest.fn(),
+    commit: jest.fn((cb: Function) => cb(null)),
+    rollback: jest.fn((cb: Function) => cb(null)),
+  };
+
   const mockConnection = {
     query: jest.fn(),
+    startTransaction: jest.fn((cb: Function) => cb(null, mockTransaction)),
   };
 
   beforeAll(async () => {
@@ -334,6 +346,103 @@ describe('AccountReceivableService', () => {
       await expect(service.get('cred-1', 1, 1, 10, 1)).rejects.toThrow(
         'Query error',
       );
+    });
+  });
+
+  describe('create', () => {
+    it('should create account receivable with GEN_NUMEROREC and automatic defaults', async () => {
+      mockTransaction.query.mockImplementation(
+        (sql: string, _params: any[], cb: Function) => {
+          if (sql.includes('GEN_ID(GEN_NUMEROREC, 1)')) {
+            return cb(null, [{ ID: 801 }]);
+          }
+          if (sql.startsWith('INSERT INTO CONTASRECEBER')) {
+            return cb(null, []);
+          }
+          return cb(null, [
+            {
+              REC_NUMERO: 801,
+              REC_DOC: 'NF-1020/1',
+              REC_VALOR: 150,
+              REC_VALORORIG: 150,
+              REC_DATAVENCORIG: '2026-12-31',
+            },
+          ]);
+        },
+      );
+
+      const result = await service.create('cred-1', 1, 'M2M', 10, {
+        REC_DOC: 'NF-1020/1',
+        CLI_CODIGO: 1001,
+        REC_DATAVENC: '2026-12-31',
+        REC_VALOR: 150,
+        FPG_CODIGO: 5,
+        REC_SITUACAO: 'A',
+        REC_DOCORIGEM: '1',
+      });
+
+      expect(result.REC_NUMERO).toBe(801);
+      expect(result.REC_VALORORIG).toBe(150);
+      expect(mockTransaction.commit).toHaveBeenCalled();
+    });
+
+    it('should throw ForbiddenException when H2M operator specifies another store', async () => {
+      await expect(
+        service.create('cred-1', 1, 'H2M', 10, {
+          REC_DOC: 'NF-1020/1',
+          CLI_CODIGO: 1001,
+          REC_DATAVENC: '2026-12-31',
+          REC_VALOR: 150,
+          LOJ_CODIGO: 2,
+          FPG_CODIGO: 5,
+          REC_SITUACAO: 'A',
+          REC_DOCORIGEM: '1',
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('update', () => {
+    it('should block updates on liquidated titles (REC_SITUACAO = L)', async () => {
+      mockTransaction.query.mockImplementationOnce(
+        (_sql: string, _params: any[], cb: Function) =>
+          cb(null, [{ REC_NUMERO: 801, LOJ_CODIGO: 1, REC_SITUACAO: 'L' }]),
+      );
+
+      await expect(
+        service.update('cred-1', 1, 'M2M', 10, 801, { REC_VALOR: 200 }),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('should throw NotFoundException when title does not exist', async () => {
+      mockTransaction.query.mockImplementationOnce(
+        (_sql: string, _params: any[], cb: Function) => cb(null, []),
+      );
+
+      await expect(
+        service.update('cred-1', 1, 'M2M', 10, 999, { REC_VALOR: 200 }),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should update open title successfully', async () => {
+      mockTransaction.query.mockImplementation(
+        (sql: string, _params: any[], cb: Function) => {
+          if (sql.includes('SELECT FIRST 1 REC_NUMERO, LOJ_CODIGO')) {
+            return cb(null, [{ REC_NUMERO: 801, LOJ_CODIGO: 1, REC_SITUACAO: 'A' }]);
+          }
+          if (sql.startsWith('UPDATE CONTASRECEBER')) {
+            return cb(null, []);
+          }
+          return cb(null, [{ REC_NUMERO: 801, REC_VALOR: 200 }]);
+        },
+      );
+
+      const result = await service.update('cred-1', 1, 'M2M', 10, 801, {
+        REC_VALOR: 200,
+      });
+
+      expect(result.REC_VALOR).toBe(200);
+      expect(mockTransaction.commit).toHaveBeenCalled();
     });
   });
 });
