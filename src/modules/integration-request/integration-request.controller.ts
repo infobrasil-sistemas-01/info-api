@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Post,
+  Req,
   Res,
   UseGuards,
   Patch,
@@ -22,9 +23,11 @@ import type { Response } from 'express';
 import { join, basename } from 'path';
 import { existsSync } from 'fs';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import type { ReqWithAuthContext } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from 'src/infra/rbac/permissions.guard';
 import { RequirePermissions } from 'src/infra/rbac/permissions.decorator';
 import { CreateIntegrationRequestDto } from './dto/create-integration-request.dto';
+import { CreateScopeExpansionRequestDto } from './dto/create-scope-expansion-request.dto';
 import { IntegrationRequestService } from './integration-request.service';
 import { UserService } from '../user/user.service';
 
@@ -218,6 +221,37 @@ export class IntegrationRequestController {
   @ApiResponse({ status: 201, description: 'Solicitação criada com sucesso' })
   create(@Body() dto: CreateIntegrationRequestDto) {
     return this.service.create(dto);
+  }
+
+  @Post('scope-expansion')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      'Cria uma solicitação de expansão de escopo para o usuário autenticado',
+  })
+  @ApiResponse({ status: 201, description: 'Solicitação criada com sucesso' })
+  createScopeExpansion(
+    @Req() req: ReqWithAuthContext,
+    @Body() dto: CreateScopeExpansionRequestDto,
+  ) {
+    const userId = req.authContext?.userId;
+    if (!userId) {
+      throw new Error('User ID not found in token');
+    }
+    return this.service.createScopeExpansion(userId, dto);
+  }
+
+  @Get('scope-expansion/mine')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: 'Lista as solicitações de expansão de escopo do usuário logado',
+  })
+  findMyScopeExpansions(@Req() req: ReqWithAuthContext) {
+    const userId = req.authContext?.userId;
+    if (!userId) {
+      throw new Error('User ID not found in token');
+    }
+    return this.service.findMyScopeExpansions(userId);
   }
 
   @Get('confirm/:id')

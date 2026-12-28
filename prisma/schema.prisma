@@ -29,6 +29,7 @@ model User {
   featureRequests   FeatureRequest[]
   featureRequestMessages FeatureRequestMessage[]
   webhookSubscription    WebhookSubscription?
+  integrationRequests    IntegrationRequest[]
 
   @@map("users")
 }
@@ -150,10 +151,19 @@ model IntegrationRequest {
   updatedAt         DateTime    @updatedAt @map("updated_at")
   modules           String[]
   cnpj              String?
-  legalName         String      @map("legal_name")
-  rejectionReason   String?     @map("rejection_reason")
+  legalName         String                 @map("legal_name")
+  rejectionReason   String?                @map("rejection_reason")
+  requestType       IntegrationRequestType @default(NEW_ACCESS) @map("request_type")
+  requesterUserId   String?                @map("requester_user_id")
+  requesterUsername String?                @map("requester_username")
+  requesterUser     User?                  @relation(fields: [requesterUserId], references: [id], onDelete: SetNull)
 
   @@map("integration_requests")
+}
+
+enum IntegrationRequestType {
+  NEW_ACCESS
+  SCOPE_EXPANSION
 }
 
 enum HostingType {

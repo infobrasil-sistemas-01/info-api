@@ -9,6 +9,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { join, basename } from 'path';
 import { RegistryPrismaService } from 'src/infra/prisma/registry-prisma.service';
 import { CreateIntegrationRequestDto } from './dto/create-integration-request.dto';
+import { CreateScopeExpansionRequestDto } from './dto/create-scope-expansion-request.dto';
 import { EmailService } from 'src/infra/email/email.service';
 import { EnvService } from 'src/config/env/env.service';
 
@@ -313,8 +314,126 @@ export class IntegrationRequestService {
       );
   }
 
+  async createScopeExpansion(
+    userId: string,
+    dto: CreateScopeExpansionRequestDto,
+  ) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        dbCredentials: true,
+        role: { select: { name: true } },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Usuário solicitante não encontrado.');
+    }
+
+    const databaseConfig = user.dbCredentials
+      ? {
+          host: user.dbCredentials.host,
+          port: user.dbCredentials.port,
+          database: user.dbCredentials.database,
+        }
+      : { host: 'N/A', port: 0, database: 'N/A' };
+
+    const contactPayload = {
+      name: user.user,
+      email: user.email || '',
+      phone: '',
+    };
+
+    const request = await this.prisma.integrationRequest.create({
+      data: {
+        clientName: user.user,
+        legalName: user.user,
+        hostingType: 'DATACENTER',
+        database: databaseConfig as any,
+        modules: dto.modules,
+        scopes: dto.scopes as any,
+        objective: dto.objective,
+        technicalContact: contactPayload as any,
+        responsiblePerson: contactPayload as any,
+        status: 'PENDING',
+        requestType: 'SCOPE_EXPANSION',
+        requesterUserId: user.id,
+        requesterUsername: user.user,
+      },
+      include: {
+        requesterUser: {
+          select: {
+            id: true,
+            user: true,
+            email: true,
+            role: { select: { name: true } },
+          },
+        },
+      },
+    });
+
+    this.logger.log(
+      `Nova solicitação de expansão de escopo: ${request.id} - Usuário: ${user.user}`,
+    );
+
+    const scopesHtml = dto.scopes
+      .map(
+        (s) =>
+          `<li><strong>${s.resource}:</strong> ${s.actions.join(', ')}</li>`,
+      )
+      .join('');
+
+    this.emailService
+      .sendToSupport(
+        `Expansão de Escopo Solicitada: ${user.user}`,
+        `
+      <div style="font-family: sans-serif; color: #333;">
+        <h2 style="color: #2563eb;">Solicitação de Expansão de Escopo</h2>
+        <p>Um usuário ativo solicitou acesso a novos recursos na API:</p>
+        <ul>
+          <li><strong>Usuário Solicitante:</strong> ${user.user}</li>
+          <li><strong>E-mail:</strong> ${user.email || 'Não informado'}</li>
+          <li><strong>Cargo Atual:</strong> ${user.role?.name || 'Sem cargo'}</li>
+          <li><strong>Justificativa:</strong> ${dto.objective}</li>
+        </ul>
+        <p><strong>Escopos Solicitados:</strong></p>
+        <ul>${scopesHtml}</ul>
+        <p><a href="https://info-api.infobrasilsistemas.com.br/integration/admin" style="background: #059669; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Acessar Painel Admin</a></p>
+      </div>
+      `,
+      )
+      .catch((err) =>
+        this.logger.error(
+          'Erro ao notificar suporte sobre expansão de escopo',
+          err.stack,
+        ),
+      );
+
+    return request;
+  }
+
+  async findMyScopeExpansions(userId: string) {
+    return this.prisma.integrationRequest.findMany({
+      where: {
+        requesterUserId: userId,
+        requestType: 'SCOPE_EXPANSION',
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   async findAll() {
     return this.prisma.integrationRequest.findMany({
+      include: {
+        requesterUser: {
+          select: {
+            id: true,
+            user: true,
+            email: true,
+            role: { select: { name: true } },
+          },
+        },
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -322,6 +441,11 @@ export class IntegrationRequestService {
   async updateStatus(id: string, status: string, rejectionReason?: string) {
     const existing = await this.prisma.integrationRequest.findUnique({
       where: { id },
+      include: {
+        requesterUser: {
+          select: { email: true, user: true },
+        },
+      },
     });
     if (!existing) throw new NotFoundException('Solicitação não encontrada');
 
@@ -338,20 +462,31 @@ export class IntegrationRequestService {
 
     const statusTraduzido = status === 'APPROVED' ? 'APROVADA' : 'RECUSADA';
     const cor = status === 'APPROVED' ? '#059669' : '#ef4444';
+    const isExpansion = request.requestType === 'SCOPE_EXPANSION';
+    const recipientEmail =
+      (request.technicalContact as any)?.email || existing.requesterUser?.email;
 
-    // Notificar Cliente sobre mudança de status
-    this.emailService
-      .sendEmail(
-        (request.technicalContact as any).email,
-        `Sua solicitação de integração foi ${statusTraduzido}`,
-        `
+    if (recipientEmail) {
+      const subject = isExpansion
+        ? `Sua solicitação de expansão de escopo foi ${statusTraduzido}`
+        : `Sua solicitação de integração foi ${statusTraduzido}`;
+
+      const approvedBody = isExpansion
+        ? '<p>Os novos escopos solicitados foram aprovados e liberados para o seu usuário.</p>'
+        : '<p>Nossa equipe entrará em contato para fornecer as chaves de acesso e próximos passos.</p>';
+
+      this.emailService
+        .sendEmail(
+          recipientEmail,
+          subject,
+          `
       <div style="font-family: sans-serif; color: #333;">
         <h2 style="color: ${cor};">Solicitação ${statusTraduzido}</h2>
-        <p>Olá, temos uma atualização sobre a solicitação de integração do cliente <strong>${request.clientName}</strong>.</p>
+        <p>Olá, temos uma atualização sobre a ${isExpansion ? 'solicitação de expansão de escopo' : 'solicitação de integração'} ${isExpansion ? `do usuário <strong>${request.requesterUsername || request.clientName}</strong>` : `do cliente <strong>${request.clientName}</strong>`}.</p>
         <p>O status atual é: <span style="font-weight: bold; color: ${cor};">${statusTraduzido}</span></p>
         ${
           status === 'APPROVED'
-            ? '<p>Nossa equipe entrará em contato para fornecer as chaves de acesso e próximos passos.</p>'
+            ? approvedBody
             : `
             <p>Infelizmente sua solicitação não foi aprovada neste momento.</p>
             ${rejectionReason ? `<p><strong>Motivo da recusa:</strong> ${rejectionReason}</p>` : ''}
@@ -362,10 +497,11 @@ export class IntegrationRequestService {
         <p style="font-weight: bold;">InfoBrasil Sistemas</p>
       </div>
       `,
-      )
-      .catch((err) =>
-        this.logger.error('Erro ao notificar cliente sobre status', err.stack),
-      );
+        )
+        .catch((err) =>
+          this.logger.error('Erro ao notificar cliente sobre status', err.stack),
+        );
+    }
 
     return request;
   }

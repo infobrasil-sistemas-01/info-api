@@ -26,6 +26,9 @@ describe('IntegrationRequestService', () => {
         })),
         delete: jest.fn().mockResolvedValue({ id: 'req-1' }),
       },
+      user: {
+        findUnique: jest.fn(),
+      },
     };
 
     mockEmailService = {
@@ -307,6 +310,71 @@ describe('IntegrationRequestService', () => {
           },
         },
       });
+    });
+  });
+
+  describe('createScopeExpansion', () => {
+    it('should create a SCOPE_EXPANSION request with PENDING status and notify support', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: 'user-1',
+        user: 'integrador_cliente',
+        email: 'dev@cliente.com',
+        dbCredentials: {
+          host: 'localhost',
+          port: 3050,
+          database: 'DADOS.FDB',
+        },
+        role: { name: 'Integrador Padrão' },
+      });
+
+      const result = await service.createScopeExpansion('user-1', {
+        modules: ['Produtos', 'Propostas'],
+        scopes: [
+          { resource: 'Produtos', actions: ['create', 'update'] },
+          { resource: 'Propostas', actions: ['read'] },
+        ],
+        objective: 'Precisamos cadastrar produtos e consultar propostas.',
+      });
+
+      expect(result.requestType).toBe('SCOPE_EXPANSION');
+      expect(result.status).toBe('PENDING');
+      expect(result.requesterUserId).toBe('user-1');
+      expect(result.requesterUsername).toBe('integrador_cliente');
+      expect(mockEmailService.sendToSupport).toHaveBeenCalledWith(
+        expect.stringContaining('Expansão de Escopo Solicitada: integrador_cliente'),
+        expect.stringContaining('Produtos:'),
+      );
+    });
+
+    it('should throw NotFoundException if requester user does not exist', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.createScopeExpansion('missing-user', {
+          modules: ['Produtos'],
+          scopes: [{ resource: 'Produtos', actions: ['create'] }],
+          objective: 'Justificativa valida',
+        }),
+      ).rejects.toThrow('Usuário solicitante não encontrado.');
+    });
+  });
+
+  describe('findMyScopeExpansions', () => {
+    it('should query scope expansion requests for the authenticated user', async () => {
+      mockPrisma.integrationRequest.findMany.mockResolvedValue([
+        { id: 'exp-1', requestType: 'SCOPE_EXPANSION' },
+      ]);
+
+      const result = await service.findMyScopeExpansions('user-1');
+
+      expect(mockPrisma.integrationRequest.findMany).toHaveBeenCalledWith({
+        where: {
+          requesterUserId: 'user-1',
+          requestType: 'SCOPE_EXPANSION',
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(result).toHaveLength(1);
     });
   });
 });

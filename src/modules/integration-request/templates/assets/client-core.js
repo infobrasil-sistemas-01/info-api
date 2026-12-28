@@ -3,7 +3,7 @@ const originalFetch = window.fetch;
 window.fetch = async function (url, options = {}) {
     let res = await originalFetch(url, options);
 
-    const isApiRequest = typeof url === 'string' && url.includes('/api/v1');
+    const isApiRequest = typeof url === 'string' && (url.includes('/api/v1') || url.includes('/integration/scope-expansion'));
     const isAuthRequest = typeof url === 'string' && (url.includes('/auth/login') || url.includes('/auth/refresh'));
 
     if (res.status === 401 && isApiRequest && !isAuthRequest) {
@@ -188,6 +188,7 @@ const UI = {
         this.loadPlans();
         this.loadAnnouncements();
         this.loadUptimeStatus();
+        ScopeExpansion.init(user);
 
         // Inicializa aba pela URL ou padrão 'guide'
         const hash = window.location.hash.replace('#', '');
@@ -668,4 +669,198 @@ Auth.check();
 window.onhashchange = () => {
     const hash = window.location.hash.replace('#', '');
     UI.switchTab(hash, false);
+};
+
+const ScopeExpansion = {
+    user: null,
+    catalog: [
+        { resource: 'Produtos', prefix: 'tenant.products', actions: ['read', 'create', 'update'] },
+        { resource: 'Lojas', prefix: 'tenant.stores', actions: ['read'] },
+        { resource: 'Grupos de Produtos', prefix: 'tenant.product-groups', actions: ['read', 'create', 'update'] },
+        { resource: 'Marcas de Produtos', prefix: 'tenant.product-brands', actions: ['read', 'create', 'update'] },
+        { resource: 'Vendas', prefix: 'tenant.orders', actions: ['read', 'create'] },
+        { resource: 'Formas de Pagamento', prefix: 'tenant.payment-methods', actions: ['read'] },
+        { resource: 'Planos de Pagamento', prefix: 'tenant.payment-plans', actions: ['read'] },
+        { resource: 'Contas a Receber', prefix: 'tenant.account-receivable', actions: ['read', 'create', 'update'] },
+        { resource: 'Contas a Pagar', prefix: 'tenant.account-payable', actions: ['read', 'create', 'update'] },
+        { resource: 'Compras', prefix: 'tenant.purchases', actions: ['read'] },
+        { resource: 'Entradas Fiscais', prefix: 'tenant.fiscal-entries', actions: ['read'] },
+        { resource: 'Clientes', prefix: 'tenant.clients', actions: ['read', 'create', 'update'] },
+        { resource: 'Funcionários', prefix: 'tenant.employees', actions: ['read'] },
+        { resource: 'Fornecedores', prefix: 'tenant.suppliers', actions: ['read'] },
+        { resource: 'Prestadores de Serviço', prefix: 'tenant.service-providers', actions: ['read'] },
+        { resource: 'Entregas', prefix: 'tenant.deliveries', actions: ['read', 'create', 'update', 'delete'] },
+        { resource: 'Acertos', prefix: 'tenant.adjustments', actions: ['read'] },
+        { resource: 'Ordens de Produção', prefix: 'tenant.production-orders', actions: ['read', 'create'] },
+        { resource: 'Propostas', prefix: 'tenant.proposals', actions: ['read', 'create', 'update'] },
+    ],
+    actionLabels: {
+        read: 'Visualizar',
+        create: 'Criar',
+        update: 'Editar',
+        delete: 'Excluir',
+    },
+    actionToPerm: {
+        read: 'view',
+        create: 'create',
+        update: 'update',
+        delete: 'delete',
+    },
+
+    init(user) {
+        this.user = user;
+        this.renderCatalog();
+        this.loadMine();
+    },
+
+    hasPermission(prefix, action) {
+        if (!this.user || !Array.isArray(this.user.permissions)) return false;
+        const permAction = this.actionToPerm[action] || action;
+        return (
+            this.user.permissions.includes(`${prefix}.${permAction}`) ||
+            this.user.permissions.includes(`${prefix}.manage`)
+        );
+    },
+
+    togglePanel(forceState) {
+        const panel = document.getElementById('scope-expansion-panel');
+        if (!panel) return;
+        const show = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !show);
+        if (show) {
+            this.renderCatalog();
+        }
+    },
+
+    renderCatalog() {
+        const container = document.getElementById('scope-expansion-catalog');
+        if (!container) return;
+
+        container.innerHTML = this.catalog.map((item) => {
+            const checkboxes = item.actions.map((act) => {
+                const granted = this.hasPermission(item.prefix, act);
+                const label = this.actionLabels[act] || act;
+                if (granted) {
+                    return `
+                        <label style="display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted); opacity: 0.7; cursor: not-allowed;">
+                            <input type="checkbox" checked disabled />
+                            <span>${label}</span>
+                            <span style="font-size: 0.7rem; background: rgba(16,185,129,0.18); color: var(--primary); padding: 1px 6px; border-radius: 4px;">Liberado</span>
+                        </label>
+                    `;
+                }
+                return `
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #fff; cursor: pointer;">
+                        <input type="checkbox" class="scope-exp-cb" data-resource="${item.resource}" value="${act}" />
+                        <span>${label}</span>
+                    </label>
+                `;
+            }).join('');
+
+            return `
+                <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
+                    <div style="font-weight: 600; color: #fff; margin-bottom: 8px; font-size: 0.92rem;">${item.resource}</div>
+                    <div style="display: flex; flex-direction: column; gap: 6px;">${checkboxes}</div>
+                </div>
+            `;
+        }).join('');
+    },
+
+    async submit(event) {
+        event.preventDefault();
+        const feedback = document.getElementById('scope-expansion-feedback');
+        const btn = document.getElementById('btn-submit-scope-expansion');
+        const objective = document.getElementById('scope-expansion-objective')?.value?.trim() || '';
+
+        const grouped = new Map();
+        document.querySelectorAll('.scope-exp-cb:checked').forEach((cb) => {
+            const res = cb.getAttribute('data-resource');
+            const act = cb.value;
+            if (!grouped.has(res)) grouped.set(res, []);
+            grouped.get(res).push(act);
+        });
+
+        if (grouped.size === 0) {
+            feedback.innerHTML = `<span style="color: #f87171;">Selecione ao menos uma permissão bloqueada para solicitar.</span>`;
+            return;
+        }
+
+        const modules = Array.from(grouped.keys());
+        const scopes = Array.from(grouped.entries()).map(([resource, actions]) => ({ resource, actions }));
+
+        btn.disabled = true;
+        btn.textContent = 'Enviando...';
+        feedback.innerHTML = '';
+
+        try {
+            const res = await fetch('/integration/scope-expansion', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${Auth.getToken()}`,
+                },
+                body: JSON.stringify({ modules, scopes, objective }),
+            });
+
+            if (res.ok) {
+                feedback.innerHTML = `<span style="color: var(--primary);">Solicitação enviada com sucesso! Nossa equipe analisará seu pedido.</span>`;
+                document.getElementById('scope-expansion-form').reset();
+                this.renderCatalog();
+                await this.loadMine();
+                setTimeout(() => this.togglePanel(false), 1200);
+            } else {
+                const err = await res.json().catch(() => ({}));
+                feedback.innerHTML = `<span style="color: #f87171;">${err.message || 'Erro ao enviar solicitação.'}</span>`;
+            }
+        } catch (e) {
+            feedback.innerHTML = `<span style="color: #f87171;">Erro de conexão ao enviar solicitação.</span>`;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Enviar Solicitação';
+        }
+    },
+
+    async loadMine() {
+        const list = document.getElementById('my-scope-expansions-list');
+        if (!list) return;
+
+        try {
+            const res = await fetch('/integration/scope-expansion/mine', {
+                headers: { 'Authorization': `Bearer ${Auth.getToken()}` },
+            });
+            if (!res.ok) return;
+
+            const items = await res.json();
+            if (!items || items.length === 0) {
+                list.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Você ainda não possui solicitações de expansão de escopo.</p>`;
+                return;
+            }
+
+            const statusLabels = {
+                PENDING: { text: 'PENDENTE', color: '#f59e0b' },
+                APPROVED: { text: 'APROVADO', color: '#10b981' },
+                REJECTED: { text: 'RECUSADO', color: '#ef4444' },
+            };
+
+            list.innerHTML = items.map((item) => {
+                const st = statusLabels[item.status] || { text: item.status, color: '#94a3b8' };
+                const scopesHtml = (item.scopes || [])
+                    .map((s) => `<span class="perm-tag" style="margin-right: 6px; margin-bottom: 4px;"><strong>${s.resource}:</strong> ${(s.actions || []).map((a) => this.actionLabels[a] || a).join(', ')}</span>`)
+                    .join('');
+                return `
+                    <div style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-size: 0.78rem; font-weight: 700; color: ${st.color}; border: 1px solid ${st.color}; padding: 2px 8px; border-radius: 6px;">${st.text}</span>
+                            <small style="color: var(--text-muted);">${new Date(item.createdAt).toLocaleDateString('pt-BR')}</small>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; margin-bottom: 6px;">${scopesHtml}</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">${item.objective}</p>
+                        ${item.status === 'REJECTED' && item.rejectionReason ? `<p style="font-size: 0.82rem; color: #f87171; margin: 6px 0 0 0;"><strong>Motivo:</strong> ${item.rejectionReason}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            console.error('Erro ao carregar solicitações de expansão:', err);
+        }
+    },
 };

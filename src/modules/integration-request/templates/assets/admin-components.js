@@ -67,11 +67,34 @@ const Components = {
   RequestCard: (req) => {
     const db = req.database || {};
     const contact = req.technicalContact || {};
+    const isExpansion = req.requestType === 'SCOPE_EXPANSION';
+    const requesterName = Components.escapeHtml(
+      req.requesterUsername || req.requesterUser?.user || req.clientName,
+    );
+    const requesterEmail = Components.escapeHtml(
+      req.requesterUser?.email || contact.email || 'E-mail não informado',
+    );
+    const requesterRole = req.requesterUser?.role?.name
+      ? Components.escapeHtml(req.requesterUser.role.name)
+      : null;
+    const requestedScopesHtml = (req.scopes || [])
+      .map(
+        (s) =>
+          `<span class="tag-pill" style="background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.35); color: #93c5fd;"><strong>${Components.escapeHtml(s.resource)}:</strong> ${(s.actions || []).map(translateAction).join(', ')}</span>`,
+      )
+      .join('');
     return `
             <div class="card">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
                     <div>
-                        <span class="status ${req.status.toLowerCase()}">${translateStatus(req.status)}</span>
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
+                            <span class="status ${req.status.toLowerCase()}">${translateStatus(req.status)}</span>
+                            ${
+                              isExpansion
+                                ? `<span style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4);">EXPANSÃO DE ESCOPO</span>`
+                                : ''
+                            }
+                        </div>
                         ${
                           req.status === 'REJECTED' && req.rejectionReason
                             ? `
@@ -85,7 +108,22 @@ const Components = {
                     </div>
                     <small style="color: var(--text-muted)">${new Date(req.createdAt).toLocaleDateString()}</small>
                 </div>
-                <h3 style="margin-bottom: 4px;">${req.clientName}</h3>
+                ${
+                  isExpansion
+                    ? `
+                    <h3 style="margin-bottom: 4px;">${requesterName}</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+                        ${requesterEmail}${requesterRole ? ` • Cargo atual: <strong>${requesterRole}</strong>` : ''}
+                    </p>
+                    <div style="margin-bottom: 14px;">
+                        <small style="font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px;">ESCOPOS SOLICITADOS</small>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            ${requestedScopesHtml}
+                        </div>
+                    </div>
+                    `
+                    : `<h3 style="margin-bottom: 4px;">${req.clientName}</h3>`
+                }
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">${req.cnpj || 'Sem CNPJ'}</p>
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
