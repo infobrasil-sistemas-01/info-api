@@ -90,6 +90,7 @@ const Translations = {
         'announcement': 'Avisos do Sistema',
         'cities': 'Cidades',
         'dashboard': 'Dashboard de Uso',
+        'tax-classifications': 'Classificação Tributária IBS/CBS',
     },
     actions: {
         'view': 'Visualizar',
@@ -698,6 +699,7 @@ const ScopeExpansion = {
         { resource: 'Propostas', prefix: 'tenant.proposals', actions: ['read', 'create', 'update'] },
         { resource: 'Cidades', prefix: 'tenant.cities', actions: ['read'] },
         { resource: 'Call Center', prefix: 'tenant.call-centers', actions: ['read'] },
+        { resource: 'Classificação Tributária IBS/CBS', prefix: 'tenant.tax-classifications', actions: ['read'] },
     ],
     actionLabels: {
         read: 'Visualizar',

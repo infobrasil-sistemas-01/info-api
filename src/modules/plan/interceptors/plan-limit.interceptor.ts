@@ -12,6 +12,7 @@ import { differenceInDays, parseISO } from 'date-fns';
 import type { JwtPayload } from '../../auth/types/jwt-payload';
 import { Reflector } from '@nestjs/core';
 import { SKIP_DATE_RANGE_LIMIT_KEY } from '../decorators/skip-date-range-limit.decorator';
+import { SKIP_PLAN_LIMIT_KEY } from '../decorators/skip-plan-limit.decorator';
 
 @Injectable()
 export class PlanLimitInterceptor implements NestInterceptor {
@@ -53,7 +54,12 @@ export class PlanLimitInterceptor implements NestInterceptor {
       '/status',
     ].some((excluded) => path.startsWith(excluded));
 
-    if (isExcluded) {
+    const skipPlanLimit = this.reflector.getAllAndOverride<boolean>(
+      SKIP_PLAN_LIMIT_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (isExcluded || skipPlanLimit) {
       return next.handle();
     }
 

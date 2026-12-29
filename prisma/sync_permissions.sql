@@ -97,7 +97,8 @@
     (gen_random_uuid(), 'tenant.adjustments.delete', 'Deletar acertos de estoque', 'Deletar acertos de estoque do tenant'),
     (gen_random_uuid(), 'tenant.proposals.view', 'Visualizar propostas', 'Visualizar propostas comerciais do tenant'),
     (gen_random_uuid(), 'tenant.proposals.create', 'Criar propostas', 'Criar propostas comerciais do tenant'),
-    (gen_random_uuid(), 'tenant.proposals.update', 'Atualizar propostas', 'Atualizar propostas comerciais do tenant')
+    (gen_random_uuid(), 'tenant.proposals.update', 'Atualizar propostas', 'Atualizar propostas comerciais do tenant'),
+    (gen_random_uuid(), 'tenant.tax-classifications.view', 'Visualizar classificação tributária IBS/CBS', 'Visualizar códigos de classificação tributária IBS/CBS do tenant')
     ON CONFLICT (key) DO UPDATE SET 
         name = EXCLUDED.name, 
         description = EXCLUDED.description;

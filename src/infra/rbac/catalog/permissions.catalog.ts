@@ -419,6 +419,13 @@ export const PERMISSIONS = [
     module: 'tenant',
   },
 
+  // ========= CLASSIFICAÇÃO TRIBUTÁRIA IBS/CBS =========
+  {
+    key: 'tenant.tax-classifications.view',
+    descricao: 'Visualizar códigos de classificação tributária IBS/CBS do tenant',
+    module: 'tenant',
+  },
+
   // ========= SOLICITAÇÕES =========
   {
     key: 'integration-request.view',
