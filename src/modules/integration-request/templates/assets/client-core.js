@@ -89,6 +89,7 @@ const Translations = {
         'propostas': 'Propostas',
         'announcement': 'Avisos do Sistema',
         'cities': 'Cidades',
+        'dashboard': 'Dashboard de Uso',
     },
     actions: {
         'view': 'Visualizar',
@@ -96,7 +97,9 @@ const Translations = {
         'update': 'Editar',
         'delete': 'Excluir',
         'manage': 'Gerenciar',
-        'setup': 'Configurar'
+        'setup': 'Configurar',
+        'approve': 'Aprovar',
+        'reject': 'Recusar'
     },
     translate(perm) {
         let clean = perm.replace(/^(core|tenant)\./, '');
@@ -676,8 +679,8 @@ const ScopeExpansion = {
     catalog: [
         { resource: 'Produtos', prefix: 'tenant.products', actions: ['read', 'create', 'update'] },
         { resource: 'Lojas', prefix: 'tenant.stores', actions: ['read'] },
-        { resource: 'Grupos de Produtos', prefix: 'tenant.product-groups', actions: ['read', 'create', 'update'] },
-        { resource: 'Marcas de Produtos', prefix: 'tenant.product-brands', actions: ['read', 'create', 'update'] },
+        { resource: 'Grupos de Produtos', prefix: 'tenant.groups', actions: ['read', 'create', 'update'] },
+        { resource: 'Marcas de Produtos', prefix: 'tenant.brands', actions: ['read', 'create', 'update'] },
         { resource: 'Vendas', prefix: 'tenant.orders', actions: ['read', 'create'] },
         { resource: 'Formas de Pagamento', prefix: 'tenant.payment-methods', actions: ['read'] },
         { resource: 'Planos de Pagamento', prefix: 'tenant.payment-plans', actions: ['read'] },
@@ -693,6 +696,8 @@ const ScopeExpansion = {
         { resource: 'Acertos', prefix: 'tenant.adjustments', actions: ['read'] },
         { resource: 'Ordens de Produção', prefix: 'tenant.production-orders', actions: ['read', 'create'] },
         { resource: 'Propostas', prefix: 'tenant.proposals', actions: ['read', 'create', 'update'] },
+        { resource: 'Cidades', prefix: 'tenant.cities', actions: ['read'] },
+        { resource: 'Call Center', prefix: 'tenant.call-centers', actions: ['read'] },
     ],
     actionLabels: {
         read: 'Visualizar',
