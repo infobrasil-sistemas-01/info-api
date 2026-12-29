@@ -162,10 +162,11 @@ export function setupSwagger(app: INestApplication) {
     html, body {
       margin: 0;
       padding: 0;
-      background: #1c2022 !important;
-      background-color: #1c2022 !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #1e293b;
       min-height: 100vh;
-      color-scheme: dark;
+      color-scheme: light;
     }
     .swagger-ui .topbar {
       display: none !important;
@@ -174,7 +175,136 @@ export function setupSwagger(app: INestApplication) {
       max-width: 1440px;
       margin: 0 auto;
       padding: 16px 24px;
-      background-color: #1c2022 !important;
+      background-color: #ffffff !important;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background: #1c2022 !important;
+        background-color: #1c2022 !important;
+        color: #e2e8f0 !important;
+        color-scheme: dark;
+      }
+      .swagger-ui {
+        background-color: #1c2022 !important;
+        color: #e2e8f0 !important;
+      }
+      .swagger-ui .info .title,
+      .swagger-ui .info h1,
+      .swagger-ui .info h2,
+      .swagger-ui .info h3,
+      .swagger-ui .info h4,
+      .swagger-ui .info h5 {
+        color: #f8fafc !important;
+      }
+      .swagger-ui .info p,
+      .swagger-ui .info li,
+      .swagger-ui .info table,
+      .swagger-ui .info .base-url {
+        color: #cbd5e1 !important;
+      }
+      .swagger-ui .info a {
+        color: #38bdf8 !important;
+      }
+      .swagger-ui .scheme-container {
+        background: #14181a !important;
+        border: 1px solid #2d3748 !important;
+        box-shadow: none !important;
+        border-radius: 8px;
+      }
+      .swagger-ui .schemes > label,
+      .swagger-ui .servers-title,
+      .swagger-ui .opblock-tag,
+      .swagger-ui .opblock-tag a,
+      .swagger-ui .opblock-section-header h4,
+      .swagger-ui .opblock-section-header label,
+      .swagger-ui .parameter__name,
+      .swagger-ui .response-col_status,
+      .swagger-ui .response-col_description,
+      .swagger-ui .response-col_links,
+      .swagger-ui table thead tr th,
+      .swagger-ui table thead tr td,
+      .swagger-ui .tab li,
+      .swagger-ui .tab li button.tablinks,
+      .swagger-ui section.models h4,
+      .swagger-ui .model-title,
+      .swagger-ui .model {
+        color: #f1f5f9 !important;
+      }
+      .swagger-ui .opblock-tag {
+        border-bottom: 1px solid #2d3748 !important;
+      }
+      .swagger-ui .opblock-tag small,
+      .swagger-ui .opblock-summary-description,
+      .swagger-ui .opblock-description-wrapper p,
+      .swagger-ui .opblock-external-docs-wrapper p,
+      .swagger-ui .opblock-title_normal p,
+      .swagger-ui .parameter__type,
+      .swagger-ui .parameter__in,
+      .swagger-ui .prop-format,
+      .swagger-ui .renderedMarkdown p,
+      .swagger-ui .renderedMarkdown li {
+        color: #cbd5e1 !important;
+      }
+      .swagger-ui .opblock .opblock-summary-path,
+      .swagger-ui .opblock .opblock-summary-path__deprecated {
+        color: #f8fafc !important;
+      }
+      .swagger-ui .opblock .opblock-section-header {
+        background: #1e2428 !important;
+        box-shadow: none !important;
+        border-bottom: 1px solid #2d3748 !important;
+      }
+      .swagger-ui .opblock-body,
+      .swagger-ui .responses-inner,
+      .swagger-ui .model-box,
+      .swagger-ui section.models,
+      .swagger-ui section.models .model-container {
+        background: #161a1d !important;
+      }
+      .swagger-ui section.models {
+        border-color: #2d3748 !important;
+      }
+      .swagger-ui select,
+      .swagger-ui input[type="text"],
+      .swagger-ui input[type="password"],
+      .swagger-ui input[type="search"],
+      .swagger-ui input[type="email"],
+      .swagger-ui textarea {
+        background: #0f1315 !important;
+        color: #f1f5f9 !important;
+        border: 1px solid #334155 !important;
+      }
+      .swagger-ui .btn {
+        color: #e2e8f0;
+        border-color: #475569;
+      }
+      .swagger-ui .btn.authorize {
+        color: #49cc90 !important;
+        border-color: #49cc90 !important;
+      }
+      .swagger-ui .dialog-ux .modal-ux {
+        background: #161a1d !important;
+        border: 1px solid #334155 !important;
+        color: #e2e8f0 !important;
+      }
+      .swagger-ui .dialog-ux .modal-ux-header {
+        border-bottom: 1px solid #2d3748 !important;
+      }
+      .swagger-ui .dialog-ux .modal-ux-header h3,
+      .swagger-ui .dialog-ux .modal-ux-content p,
+      .swagger-ui .dialog-ux .modal-ux-content h4,
+      .swagger-ui .dialog-ux .modal-ux-content label {
+        color: #f1f5f9 !important;
+      }
+      .swagger-ui svg.arrow,
+      .swagger-ui .expand-operation svg,
+      .swagger-ui .authorization__btn svg,
+      .swagger-ui .model-toggle::after {
+        fill: #cbd5e1 !important;
+      }
+      .swagger-ui .copy-to-clipboard {
+        background: #1e2428 !important;
+      }
     }
   `;
 
@@ -182,15 +312,26 @@ export function setupSwagger(app: INestApplication) {
     ${INFO_HEADER_JS}
 
     (function() {
+      var darkMq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function getSystemTheme() {
+        return darkMq && darkMq.matches ? 'dark' : 'light';
+      }
       function injectUnifiedHeader() {
-        if (!document.querySelector('info-api-header')) {
-          var headerEl = document.createElement('info-api-header');
+        var headerEl = document.querySelector('info-api-header');
+        if (!headerEl) {
+          headerEl = document.createElement('info-api-header');
           headerEl.setAttribute('active-doc', 'swagger');
           headerEl.setAttribute('current-version', '${packageVersion}');
           headerEl.setAttribute('versions', ${JSON.stringify(JSON.stringify(availableVersions))});
-          headerEl.setAttribute('theme', 'dark');
+          headerEl.setAttribute('theme', getSystemTheme());
           document.body.prepend(headerEl);
         }
+      }
+      if (darkMq && darkMq.addEventListener) {
+        darkMq.addEventListener('change', function() {
+          var headerEl = document.querySelector('info-api-header');
+          if (headerEl) headerEl.setAttribute('theme', getSystemTheme());
+        });
       }
 
       if (document.readyState === 'loading') {
