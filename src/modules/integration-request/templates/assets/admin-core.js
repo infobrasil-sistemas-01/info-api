@@ -1071,6 +1071,7 @@ const LABEL_MAP = {
     'proposal': 'Propostas',
     'propostas': 'Propostas',
     'cities': 'Cidades',
+    'tax-classifications': 'Classificação Tributária IBS/CBS',
 
     // Ações do painel de solicitação
     'approve': 'Aprovar',
