@@ -426,6 +426,13 @@ export const PERMISSIONS = [
     module: 'tenant',
   },
 
+  // ========= CENTROS DE CUSTO =========
+  {
+    key: 'tenant.cost-centers.view',
+    descricao: 'Visualizar centros de custo do tenant',
+    module: 'tenant',
+  },
+
   // ========= SOLICITAÇÕES =========
   {
     key: 'integration-request.view',

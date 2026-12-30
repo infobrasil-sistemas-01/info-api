@@ -91,7 +91,8 @@ JOIN "permissions" p ON p."key" IN (
     'tenant.proposals.view',
     'tenant.proposals.create',
     'tenant.proposals.update',
-    'tenant.tax-classifications.view'
+    'tenant.tax-classifications.view',
+    'tenant.cost-centers.view'
 )
 WHERE r."name" = 'Admin'
 ON CONFLICT ("roleId", "permissionId") DO NOTHING;

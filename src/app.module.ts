@@ -29,6 +29,7 @@ import { UptimeModule } from './modules/uptime/uptime.module';
 import { ClientModule } from './modules/client/client.module';
 import { CityModule } from './modules/city/city.module';
 import { TaxClassificationModule } from './modules/tax-classification/tax-classification.module';
+import { CostCenterModule } from './modules/cost-center/cost-center.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { StatusModule } from './modules/status/status.module';
 import { EmployeeModule } from './modules/employee/employee.module';
@@ -78,6 +79,7 @@ import { AppController } from './app.controller';
     ClientModule,
     CityModule,
     TaxClassificationModule,
+    CostCenterModule,
     EmployeeModule,
     SupplierModule,
     ServiceProviderModule,
