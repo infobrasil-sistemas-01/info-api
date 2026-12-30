@@ -6,6 +6,28 @@ Para visualizar a versão interativa com busca em tempo real, acesse o portal we
 
 ---
 
+## [v1.22.4] - 2026-12-30
+
+### 📌 Inclusão de costCenterId, payment date range filters and extended fields e melhorias
+> Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Contas a Pagar, Solicitações de Integração, Geral.
+
+**Destaques:**
+- ⭐ Inclusão de costCenterId, payment date range filters and extended fields
+- ⭐ Inclusão de scope expansion request type for active users
+
+#### 🚀 Novidades & Melhorias
+- **[Contas a Pagar]** Inclusão de costCenterId, payment date range filters and extended fields: Atualização no módulo de Contas a Pagar: add costCenterId, payment date range filters and extended fields.
+- **[Solicitações de Integração]** Inclusão de scope expansion request type for active users: Atualização no módulo de Solicitações de Integração: add scope expansion request type for active users.
+- **[Geral]** Inclusão de IBS/CBS tax classification endpoint with @SkipPlanLimit: Atualização no módulo de Geral: add IBS/CBS tax classification endpoint with @SkipPlanLimit.
+
+#### 🛠️ Correções & Estabilidade
+- **[Geral]** Inclusão de tax-classifications label to role permission modal: Atualização no módulo de Geral: add tax-classifications label to role permission modal.
+- **[Geral]** align ScopeExpansion catalog prefixes and translations with permissions catalog: Atualização no módulo de Geral: align ScopeExpansion catalog prefixes and translations with permissions catalog.
+- **[Geral]** move scope expansion panel directly below action button: Atualização no módulo de Geral: move scope expansion panel directly below action button.
+- **[Geral]** adapt Swagger UI theme and header to system color scheme: Atualização no módulo de Geral: adapt Swagger UI theme and header to system color scheme.
+
+---
+
 ## [v1.22.2] - 2026-12-28
 
 ### 📌 Atualizações da Versão 1.22.2

@@ -3051,6 +3051,15 @@
             }
           },
           {
+            "name": "costCenterId",
+            "required": false,
+            "in": "query",
+            "description": "Código do centro de custo (CEN_CODIGO)",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
             "name": "situation",
             "required": false,
             "in": "query",
@@ -3077,6 +3086,24 @@
             "required": false,
             "in": "query",
             "description": "Data de vencimento final (YYYY-MM-DD)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentStartDate",
+            "required": false,
+            "in": "query",
+            "description": "Data de pagamento inicial (YYYY-MM-DD)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentEndDate",
+            "required": false,
+            "in": "query",
+            "description": "Data de pagamento final (YYYY-MM-DD)",
             "schema": {
               "type": "string"
             }
@@ -5999,7 +6026,7 @@
   "info": {
     "title": "InfoBrasil API",
     "description": "API de integração do sistema Retaguarda (by InfoBrasil) com outros sistemas, como ERPs, e-commerce, etc. <br><br>\n      Se deseja solicitar um acesso, preencha o formulário em: <a href='https://info-api.infobrasilsistemas.com.br/integration/form'>Solicitar Acesso</a>\n      <br><br>\n      **O sistema conta com duas formas de autenticação:**<br> \n      - Basic Auth para login e obtenção de token JWT<br>\n      - JWT para acesso aos endpoints protegidos.\n      <br><br>\n      Para verificar a disponibilidade da API acesse nossa <a href='/status'>Página de Status</a> | Para novidades e histórico de versões acesse o <a href='/changelog'>Changelog Oficial</a>\n      <br><br>\n      A API é organizada em módulos, cada um responsável por uma área específica do sistema, como produtos, clientes, vendas, etc.",
-    "version": "1.22.3",
+    "version": "1.22.4",
     "contact": {
       "name": "InfoBrasil Sistemas",
       "url": "https://www.infobrasilsistemas.com.br",
@@ -9905,6 +9932,36 @@
             "example": 100,
             "description": "Número do documento de conta a pagar"
           },
+          "PAG_TITULO": {
+            "type": "object",
+            "example": "TIT-100",
+            "description": "Número do título",
+            "nullable": true
+          },
+          "PAG_DOCUMENTO": {
+            "type": "object",
+            "example": "NF 123",
+            "description": "Documento original",
+            "nullable": true
+          },
+          "PAG_NF": {
+            "type": "object",
+            "example": "12345",
+            "description": "Número da NF-e vinculada",
+            "nullable": true
+          },
+          "CEN_CODIGO": {
+            "type": "object",
+            "example": 10,
+            "description": "Código do centro de custo",
+            "nullable": true
+          },
+          "CEN_DESCRICAO": {
+            "type": "object",
+            "example": "IMPOSTOS E TAXAS",
+            "description": "Descrição do centro de custo",
+            "nullable": true
+          },
           "CRE_CODIGO": {
             "type": "number",
             "example": 50,
@@ -9929,6 +9986,12 @@
             "type": "string",
             "example": "2024-12-31T00:00:00.000Z",
             "description": "Data de vencimento"
+          },
+          "PAG_DATAPAG": {
+            "type": "object",
+            "example": "2024-12-31T00:00:00.000Z",
+            "description": "Data do pagamento",
+            "nullable": true
           }
         },
         "required": [
@@ -9948,6 +10011,36 @@
             "example": 100,
             "description": "Número do documento de conta a pagar"
           },
+          "PAG_TITULO": {
+            "type": "object",
+            "example": "TIT-100",
+            "description": "Número do título",
+            "nullable": true
+          },
+          "PAG_DOCUMENTO": {
+            "type": "object",
+            "example": "NF 123",
+            "description": "Documento original",
+            "nullable": true
+          },
+          "PAG_NF": {
+            "type": "object",
+            "example": "12345",
+            "description": "Número da NF-e vinculada",
+            "nullable": true
+          },
+          "CEN_CODIGO": {
+            "type": "object",
+            "example": 10,
+            "description": "Código do centro de custo",
+            "nullable": true
+          },
+          "CEN_DESCRICAO": {
+            "type": "object",
+            "example": "IMPOSTOS E TAXAS",
+            "description": "Descrição do centro de custo",
+            "nullable": true
+          },
           "CRE_CODIGO": {
             "type": "number",
             "example": 50,
@@ -9973,15 +10066,16 @@
             "example": "2024-12-31T00:00:00.000Z",
             "description": "Data de vencimento"
           },
+          "PAG_DATAPAG": {
+            "type": "object",
+            "example": "2024-12-31T00:00:00.000Z",
+            "description": "Data do pagamento",
+            "nullable": true
+          },
           "LOJ_CODIGO": {
             "type": "number",
             "example": 1,
             "description": "Código da loja"
-          },
-          "CEN_CODIGO": {
-            "type": "number",
-            "example": 10,
-            "description": "Código do centro de custo"
           },
           "FPG_CODIGO": {
             "type": "number",
@@ -9992,11 +10086,6 @@
             "type": "string",
             "example": "12345-6",
             "description": "Conta bancária"
-          },
-          "PAG_DOCUMENTO": {
-            "type": "string",
-            "example": "NF 123",
-            "description": "Documento original"
           },
           "PAG_PORCONTA": {
             "type": "number",
@@ -10012,11 +10101,6 @@
             "type": "string",
             "example": "2024-01-01T00:00:00.000Z",
             "description": "Data do movimento"
-          },
-          "PAG_DATAPAG": {
-            "type": "string",
-            "example": "2024-12-31T00:00:00.000Z",
-            "description": "Data do pagamento"
           },
           "PAG_VALORTESOURARIA": {
             "type": "number",

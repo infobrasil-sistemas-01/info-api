@@ -1,5 +1,81 @@
 [
   {
+    "version": "1.22.4",
+    "date": "2026-12-30",
+    "title": "Inclusão de costCenterId, payment date range filters and extended fields e melhorias",
+    "summary": "Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Contas a Pagar, Solicitações de Integração, Geral.",
+    "highlights": [
+      "Inclusão de costCenterId, payment date range filters and extended fields",
+      "Inclusão de scope expansion request type for active users"
+    ],
+    "items": [
+      {
+        "module": "Contas a Pagar",
+        "type": "feature",
+        "title": "Inclusão de costCenterId, payment date range filters and extended fields",
+        "description": "Atualização no módulo de Contas a Pagar: add costCenterId, payment date range filters and extended fields.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "add costCenterId, payment date range filters and extended fields",
+        "commitHash": "efa05ac"
+      },
+      {
+        "module": "Solicitações de Integração",
+        "type": "feature",
+        "title": "Inclusão de scope expansion request type for active users",
+        "description": "Atualização no módulo de Solicitações de Integração: add scope expansion request type for active users.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "add scope expansion request type for active users",
+        "commitHash": "1bf307e"
+      },
+      {
+        "module": "Geral",
+        "type": "feature",
+        "title": "Inclusão de IBS/CBS tax classification endpoint with @SkipPlanLimit",
+        "description": "Atualização no módulo de Geral: add IBS/CBS tax classification endpoint with @SkipPlanLimit.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "add IBS/CBS tax classification endpoint with @SkipPlanLimit",
+        "commitHash": "eba810c"
+      },
+      {
+        "module": "Geral",
+        "type": "fix",
+        "title": "Inclusão de tax-classifications label to role permission modal",
+        "description": "Atualização no módulo de Geral: add tax-classifications label to role permission modal.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "add tax-classifications label to role permission modal",
+        "commitHash": "deaac10"
+      },
+      {
+        "module": "Geral",
+        "type": "fix",
+        "title": "align ScopeExpansion catalog prefixes and translations with permissions catalog",
+        "description": "Atualização no módulo de Geral: align ScopeExpansion catalog prefixes and translations with permissions catalog.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "align ScopeExpansion catalog prefixes and translations with permissions catalog",
+        "commitHash": "73d591f"
+      },
+      {
+        "module": "Geral",
+        "type": "fix",
+        "title": "move scope expansion panel directly below action button",
+        "description": "Atualização no módulo de Geral: move scope expansion panel directly below action button.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "move scope expansion panel directly below action button",
+        "commitHash": "1bdfa0c"
+      },
+      {
+        "module": "Geral",
+        "type": "fix",
+        "title": "adapt Swagger UI theme and header to system color scheme",
+        "description": "Atualização no módulo de Geral: adapt Swagger UI theme and header to system color scheme.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "adapt Swagger UI theme and header to system color scheme",
+        "commitHash": "e6d9aa7"
+      }
+    ],
+    "totalChanges": 7
+  },
+  {
     "version": "1.22.2",
     "date": "2026-12-28",
     "title": "Atualizações da Versão 1.22.2",

@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.22.4](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.2...v1.22.4) (2026-12-30)
+
+
+### Features
+
+* **account-payable:** add costCenterId, payment date range filters and extended fields ([efa05ac](https://github.com/infobrasil-sistemas-01/info-api/commit/efa05ac4d916525049eb7b97f993b933049b207d))
+* **integration-request:** add scope expansion request type for active users ([1bf307e](https://github.com/infobrasil-sistemas-01/info-api/commit/1bf307e2eb2a749e8701d61977000a2f7041c9c1))
+* **tax-classification:** add IBS/CBS tax classification endpoint with @SkipPlanLimit ([eba810c](https://github.com/infobrasil-sistemas-01/info-api/commit/eba810c30c7deb70379dd439479080dead887320))
+
+
+### Bug Fixes
+
+* **admin:** add tax-classifications label to role permission modal ([deaac10](https://github.com/infobrasil-sistemas-01/info-api/commit/deaac10dc3bb033a36f54ed7fd039f79c212be5c))
+* **client-panel:** align ScopeExpansion catalog prefixes and translations with permissions catalog ([73d591f](https://github.com/infobrasil-sistemas-01/info-api/commit/73d591f6082c8b7a28560db162de64d3eff6d088))
+* **client-panel:** move scope expansion panel directly below action button ([1bdfa0c](https://github.com/infobrasil-sistemas-01/info-api/commit/1bdfa0c697f3d6dbfa3ce13c09f525939a5fcf34))
+* **swagger:** adapt Swagger UI theme and header to system color scheme ([e6d9aa7](https://github.com/infobrasil-sistemas-01/info-api/commit/e6d9aa77e80b5a8d159195f4a309c08ae09248f6))
+
 ## [1.22.2](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.1...v1.22.2) (2026-12-28)
 
 ## [1.22.1](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.0...v1.22.1) (2026-12-28)
