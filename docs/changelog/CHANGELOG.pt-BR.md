@@ -6,6 +6,19 @@ Para visualizar a versão interativa com busca em tempo real, acesse o portal we
 
 ---
 
+## [v1.22.7] - 2026-12-30
+
+### 📌 Correções de estabilidade e aprimoramentos
+> Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Geral.
+
+**Destaques:**
+- ⭐ require storeId query param for M2M and enforce H2M store isolation
+
+#### 🛠️ Correções & Estabilidade
+- **[Geral]** require storeId query param for M2M and enforce H2M store isolation: Atualização no módulo de Geral: require storeId query param for M2M and enforce H2M store isolation.
+
+---
+
 ## [v1.22.6] - 2026-12-30
 
 ### 📌 Inclusão de GET /tax-status-code endpoint for CST_IBSCBS e melhorias

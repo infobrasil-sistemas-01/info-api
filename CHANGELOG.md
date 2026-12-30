@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.22.7](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.6...v1.22.7) (2026-12-30)
+
+
+### Bug Fixes
+
+* **order-item:** require storeId query param for M2M and enforce H2M store isolation ([8f85ed5](https://github.com/infobrasil-sistemas-01/info-api/commit/8f85ed5c3e0435aa591e333bf57a0622babc5a8a))
+
 ## [1.22.6](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.5...v1.22.6) (2026-12-30)
 
 

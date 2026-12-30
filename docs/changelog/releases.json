@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.22.7",
+    "date": "2026-12-30",
+    "title": "Correções de estabilidade e aprimoramentos",
+    "summary": "Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Geral.",
+    "highlights": [
+      "require storeId query param for M2M and enforce H2M store isolation"
+    ],
+    "items": [
+      {
+        "module": "Geral",
+        "type": "fix",
+        "title": "require storeId query param for M2M and enforce H2M store isolation",
+        "description": "Atualização no módulo de Geral: require storeId query param for M2M and enforce H2M store isolation.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "require storeId query param for M2M and enforce H2M store isolation",
+        "commitHash": "8f85ed5"
+      }
+    ],
+    "totalChanges": 1
+  },
+  {
     "version": "1.22.6",
     "date": "2026-12-30",
     "title": "Inclusão de GET /tax-status-code endpoint for CST_IBSCBS e melhorias",
