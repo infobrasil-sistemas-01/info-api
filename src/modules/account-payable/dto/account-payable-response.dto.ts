@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class AccountPayableSummaryResponseDto {
   @ApiProperty({
@@ -6,6 +6,41 @@ export class AccountPayableSummaryResponseDto {
     description: 'Número do documento de conta a pagar',
   })
   PAG_NUMERO: number;
+
+  @ApiPropertyOptional({
+    example: 'TIT-100',
+    description: 'Número do título',
+    nullable: true,
+  })
+  PAG_TITULO?: string | null;
+
+  @ApiPropertyOptional({
+    example: 'NF 123',
+    description: 'Documento original',
+    nullable: true,
+  })
+  PAG_DOCUMENTO?: string | null;
+
+  @ApiPropertyOptional({
+    example: '12345',
+    description: 'Número da NF-e vinculada',
+    nullable: true,
+  })
+  PAG_NF?: string | null;
+
+  @ApiPropertyOptional({
+    example: 10,
+    description: 'Código do centro de custo',
+    nullable: true,
+  })
+  CEN_CODIGO?: number | null;
+
+  @ApiPropertyOptional({
+    example: 'IMPOSTOS E TAXAS',
+    description: 'Descrição do centro de custo',
+    nullable: true,
+  })
+  CEN_DESCRICAO?: string | null;
 
   @ApiProperty({ example: 50, description: 'Código do credor' })
   CRE_CODIGO: number;
@@ -27,18 +62,18 @@ export class AccountPayableSummaryResponseDto {
     description: 'Data de vencimento',
   })
   PAG_DATAVENC: string;
+
+  @ApiPropertyOptional({
+    example: '2024-12-31T00:00:00.000Z',
+    description: 'Data do pagamento',
+    nullable: true,
+  })
+  PAG_DATAPAG?: string | null;
 }
 
 export class AccountPayableDetailResponseDto extends AccountPayableSummaryResponseDto {
   @ApiProperty({ example: 1, description: 'Código da loja' })
   LOJ_CODIGO: number;
-
-  @ApiProperty({
-    example: 10,
-    description: 'Código do centro de custo',
-    required: false,
-  })
-  CEN_CODIGO?: number;
 
   @ApiProperty({ example: 5, description: 'Código da forma de pagamento' })
   FPG_CODIGO: number;
@@ -49,13 +84,6 @@ export class AccountPayableDetailResponseDto extends AccountPayableSummaryRespon
     required: false,
   })
   BAN_CONTA?: string;
-
-  @ApiProperty({
-    example: 'NF 123',
-    description: 'Documento original',
-    required: false,
-  })
-  PAG_DOCUMENTO?: string;
 
   @ApiProperty({
     example: 0,
@@ -76,13 +104,6 @@ export class AccountPayableDetailResponseDto extends AccountPayableSummaryRespon
     description: 'Data do movimento',
   })
   PAG_DATAMOV: string;
-
-  @ApiProperty({
-    example: '2024-12-31T00:00:00.000Z',
-    description: 'Data do pagamento',
-    required: false,
-  })
-  PAG_DATAPAG?: string;
 
   @ApiProperty({
     example: 0,

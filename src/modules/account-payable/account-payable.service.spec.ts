@@ -53,9 +53,53 @@ describe('AccountPayableService', () => {
       const result = await service.get('cred-1', 1, 10);
       expect(result).toEqual(mockResult);
       expect(mockConnection.query).toHaveBeenCalledWith(
-        expect.stringContaining('SELECT FIRST ? SKIP ?'),
+        expect.stringContaining('LEFT JOIN centros CC ON CP.CEN_CODIGO = CC.CEN_CODIGO'),
         expect.arrayContaining([10, 0]),
         expect.any(Function),
+      );
+    });
+
+    it('should filter by costCenterId and payment date range', async () => {
+      mockConnection.query.mockImplementation((_q, _p, cb) => cb(null, []));
+
+      await service.get(
+        'cred-1',
+        1,
+        10,
+        1,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        12,
+        '2026-01-01',
+        '2026-01-31',
+      );
+
+      expect(mockConnection.query).toHaveBeenCalledWith(
+        expect.stringContaining('CP.CEN_CODIGO = ?'),
+        [10, 0, 1, 12, '2026-01-01', '2026-01-31'],
+        expect.any(Function),
+      );
+    });
+
+    it('should throw BadRequestException when only paymentStartDate is provided', async () => {
+      await expect(
+        service.get(
+          'cred-1',
+          1,
+          10,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          '2026-01-01',
+          undefined,
+        ),
+      ).rejects.toThrow(
+        'Informe paymentStartDate e paymentEndDate juntos para filtrar por data de pagamento.',
       );
     });
 

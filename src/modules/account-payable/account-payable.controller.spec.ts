@@ -49,9 +49,12 @@ describe('AccountPayableController', () => {
         pageSize: 20,
         storeId: 1,
         supplierId: 5,
+        costCenterId: 10,
         situation: 'A' as any,
         startDate: '2024-01-01',
         endDate: '2024-12-31',
+        paymentStartDate: '2024-02-01',
+        paymentEndDate: '2024-02-28',
       };
 
       const result = await controller.getAccountPayable(mockReq, query);
@@ -65,6 +68,9 @@ describe('AccountPayableController', () => {
         'A',
         '2024-01-01',
         '2024-12-31',
+        10,
+        '2024-02-01',
+        '2024-02-28',
       );
       expect(result).toEqual([{ PAG_NUMERO: 1 }]);
     });

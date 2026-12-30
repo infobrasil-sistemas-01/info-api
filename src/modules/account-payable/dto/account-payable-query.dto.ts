@@ -12,9 +12,12 @@ export const AccountPayableQuerySchema = z.object({
   pageSize: z.coerce.number().min(1).optional(),
   storeId: z.coerce.number().optional(),
   supplierId: z.coerce.number().optional(),
+  costCenterId: z.coerce.number().int().optional(),
   situation: z.nativeEnum(AccountPayableSituation).optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
+  paymentStartDate: z.string().optional(),
+  paymentEndDate: z.string().optional(),
 });
 
 export class AccountPayableQueryDto extends ZodDto(AccountPayableQuerySchema) {
@@ -45,6 +48,12 @@ export class AccountPayableQueryDto extends ZodDto(AccountPayableQuerySchema) {
   supplierId?: number;
 
   @ApiPropertyOptional({
+    description: 'Código do centro de custo (CEN_CODIGO)',
+    type: Number,
+  })
+  costCenterId?: number;
+
+  @ApiPropertyOptional({
     enum: AccountPayableSituation,
     description: 'Situação da conta (A - Aberto, L - Liquidado)',
   })
@@ -61,4 +70,16 @@ export class AccountPayableQueryDto extends ZodDto(AccountPayableQuerySchema) {
     type: String,
   })
   endDate?: string;
+
+  @ApiPropertyOptional({
+    description: 'Data de pagamento inicial (YYYY-MM-DD)',
+    type: String,
+  })
+  paymentStartDate?: string;
+
+  @ApiPropertyOptional({
+    description: 'Data de pagamento final (YYYY-MM-DD)',
+    type: String,
+  })
+  paymentEndDate?: string;
 }

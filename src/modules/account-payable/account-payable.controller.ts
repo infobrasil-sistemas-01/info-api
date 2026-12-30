@@ -71,6 +71,9 @@ export class AccountPayableController {
       query.situation,
       query.startDate,
       query.endDate,
+      query.costCenterId,
+      query.paymentStartDate,
+      query.paymentEndDate,
     );
   }
 

@@ -66,6 +66,9 @@ export class AccountPayableService {
     situation?: string,
     startDate?: string,
     endDate?: string,
+    costCenterId?: number,
+    paymentStartDate?: string,
+    paymentEndDate?: string,
   ) {
     let connection: any;
     connection =
@@ -73,8 +76,8 @@ export class AccountPayableService {
 
     try {
       let query = `SELECT FIRST ? SKIP ? 
-                   CP.PAG_NUMERO, CP.CRE_CODIGO, C.CRE_NOME, CAST(CP.PAG_VALOR AS NUMERIC(15,2)) as PAG_VALOR, CP.PAG_SITUACAO, CP.PAG_DATAVENC 
-                   FROM contaspagar CP INNER JOIN credores C ON CP.CRE_CODIGO = C.CRE_CODIGO WHERE 1=1`;
+                   CP.PAG_NUMERO, CP.PAG_TITULO, CP.PAG_DOCUMENTO, CP.PAG_NF, CP.CEN_CODIGO, CC.CEN_DESCRICAO, CP.CRE_CODIGO, C.CRE_NOME, CAST(CP.PAG_VALOR AS NUMERIC(15,2)) as PAG_VALOR, CP.PAG_SITUACAO, CP.PAG_DATAVENC, CP.PAG_DATAPAG 
+                   FROM contaspagar CP INNER JOIN credores C ON CP.CRE_CODIGO = C.CRE_CODIGO LEFT JOIN centros CC ON CP.CEN_CODIGO = CC.CEN_CODIGO WHERE 1=1`;
       let params: any[] = [pageSize, (page - 1) * pageSize];
 
       if (storeId) {
@@ -85,6 +88,11 @@ export class AccountPayableService {
       if (supplierId) {
         query += ' AND CP.CRE_CODIGO = ?';
         params.push(supplierId);
+      }
+
+      if (costCenterId !== undefined) {
+        query += ' AND CP.CEN_CODIGO = ?';
+        params.push(costCenterId);
       }
 
       if (situation) {
@@ -103,6 +111,15 @@ export class AccountPayableService {
       } else if (startDate || endDate) {
         throw new BadRequestException(
           'Informe startDate e endDate juntos para filtrar por data de vencimento.',
+        );
+      }
+
+      if (paymentStartDate && paymentEndDate) {
+        query += ' AND CP.PAG_DATAPAG BETWEEN ? AND ?';
+        params.push(paymentStartDate, paymentEndDate);
+      } else if (paymentStartDate || paymentEndDate) {
+        throw new BadRequestException(
+          'Informe paymentStartDate e paymentEndDate juntos para filtrar por data de pagamento.',
         );
       }
 
@@ -145,8 +162,11 @@ export class AccountPayableService {
     try {
       const query = `SELECT 
         CP.PAG_NUMERO, 
+        CP.PAG_TITULO,
+        CP.PAG_NF,
         CP.LOJ_CODIGO, 
         CP.CEN_CODIGO, 
+        CC.CEN_DESCRICAO,
         CP.CRE_CODIGO, 
         C.CRE_NOME,
         CP.FPG_CODIGO, 
@@ -162,7 +182,7 @@ export class AccountPayableService {
         CAST(CP.PAG_VALORTESOURARIA AS NUMERIC(15,2)) as PAG_VALORTESOURARIA, 
         CAST(CP.PAG_VALORBANCO AS NUMERIC(15,2)) as PAG_VALORBANCO, 
         CAST(CP.PAG_TOTAL AS NUMERIC(15,2)) as PAG_TOTAL 
-      FROM contaspagar CP INNER JOIN credores C ON CP.CRE_CODIGO = C.CRE_CODIGO WHERE CP.PAG_NUMERO = ?`;
+      FROM contaspagar CP INNER JOIN credores C ON CP.CRE_CODIGO = C.CRE_CODIGO LEFT JOIN centros CC ON CP.CEN_CODIGO = CC.CEN_CODIGO WHERE CP.PAG_NUMERO = ?`;
 
       const params = [id];
 
