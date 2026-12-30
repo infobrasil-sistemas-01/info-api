@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.22.5",
+    "date": "2026-12-30",
+    "title": "Inclusão de GET /cost-centers endpoint with RBAC permission and template support e melhorias",
+    "summary": "Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Geral.",
+    "highlights": [
+      "Inclusão de GET /cost-centers endpoint with RBAC permission and template support"
+    ],
+    "items": [
+      {
+        "module": "Geral",
+        "type": "feature",
+        "title": "Inclusão de GET /cost-centers endpoint with RBAC permission and template support",
+        "description": "Atualização no módulo de Geral: add GET /cost-centers endpoint with RBAC permission and template support.",
+        "impact": "Melhoria contínua na integridade e experiência do sistema.",
+        "originalCommit": "add GET /cost-centers endpoint with RBAC permission and template support",
+        "commitHash": "aa4f838"
+      }
+    ],
+    "totalChanges": 1
+  },
+  {
     "version": "1.22.4",
     "date": "2026-12-30",
     "title": "Inclusão de costCenterId, payment date range filters and extended fields e melhorias",

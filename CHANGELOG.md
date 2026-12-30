@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.22.5](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.4...v1.22.5) (2026-12-30)
+
+
+### Features
+
+* **cost-center:** add GET /cost-centers endpoint with RBAC permission and template support ([aa4f838](https://github.com/infobrasil-sistemas-01/info-api/commit/aa4f8383220559f46804c2df2ad9305d12b5e29e))
+
 ## [1.22.4](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.2...v1.22.4) (2026-12-30)
 
 

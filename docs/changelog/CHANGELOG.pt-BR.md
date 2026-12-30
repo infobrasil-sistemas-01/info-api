@@ -6,6 +6,19 @@ Para visualizar a versão interativa com busca em tempo real, acesse o portal we
 
 ---
 
+## [v1.22.5] - 2026-12-30
+
+### 📌 Inclusão de GET /cost-centers endpoint with RBAC permission and template support e melhorias
+> Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Geral.
+
+**Destaques:**
+- ⭐ Inclusão de GET /cost-centers endpoint with RBAC permission and template support
+
+#### 🚀 Novidades & Melhorias
+- **[Geral]** Inclusão de GET /cost-centers endpoint with RBAC permission and template support: Atualização no módulo de Geral: add GET /cost-centers endpoint with RBAC permission and template support.
+
+---
+
 ## [v1.22.4] - 2026-12-30
 
 ### 📌 Inclusão de costCenterId, payment date range filters and extended fields e melhorias
