@@ -5,6 +5,7 @@ import { z } from 'zod';
 export const GetOrderItemsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1).optional(),
   pageSize: z.coerce.number().min(1).default(50).optional(),
+  storeId: z.coerce.number().int().positive().optional(),
   orderId: z.coerce.number().optional(),
   productId: z.coerce.number().optional(),
   brandId: z.coerce.number().optional(),
@@ -23,6 +24,12 @@ export class GetOrderItemsQueryDto extends ZodDto(GetOrderItemsQuerySchema) {
     default: 10,
   })
   pageSize?: number;
+
+  @ApiPropertyOptional({
+    description: 'Código da loja (LOJ_CODIGO). Opcional em tokens M2M.',
+    example: 1,
+  })
+  storeId?: number;
 
   @ApiPropertyOptional({ description: 'ID da venda (VEN_NUMERO)' })
   orderId?: number;

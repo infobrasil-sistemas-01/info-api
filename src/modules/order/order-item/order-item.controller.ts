@@ -1,4 +1,12 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  ForbiddenException,
+  Get,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiHeader,
@@ -70,19 +78,30 @@ export class OrderItemController {
     @Query() query: GetOrderItemsQueryDto,
     @IncludeCount() includeCount: boolean = false,
   ) {
-    const { credentialsId, storeId } = req.authContext || {};
+    const { credentialsId, storeId: tokenStoreId, type } =
+      req.authContext || {};
 
     if (!credentialsId) {
       throw new Error('Credentials ID not found in token');
     }
 
-    if (!storeId) {
-      throw new Error('Store ID not found in token');
+    if (type === 'H2M') {
+      if (query.storeId !== undefined && query.storeId !== tokenStoreId) {
+        throw new ForbiddenException(
+          'Operador não autorizado a consultar dados de outra filial',
+        );
+      }
+    } else if (query.storeId === undefined) {
+      throw new BadRequestException(
+        'Para integrações M2M, o parâmetro storeId é obrigatório.',
+      );
     }
+
+    const finalStoreId = type === 'H2M' ? tokenStoreId : query.storeId;
 
     return this.orderItemService.get(
       credentialsId,
-      storeId,
+      finalStoreId,
       query,
       includeCount,
     );

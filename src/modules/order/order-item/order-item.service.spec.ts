@@ -282,6 +282,18 @@ describe('OrderItemService', () => {
         expect.any(Function),
       );
     });
+
+    it('should query across all stores when storeId is undefined', async () => {
+      mockConnection.query.mockImplementation((_q, _p, cb) => cb(null, []));
+
+      await service.get('cred-1', undefined, { page: 1, pageSize: 10 }, false);
+
+      expect(mockConnection.query).toHaveBeenCalledWith(
+        expect.not.stringContaining('V.LOJ_CODIGO = ?'),
+        [10, 0],
+        expect.any(Function),
+      );
+    });
   });
 
   describe('FAILING: order item edge cases', () => {

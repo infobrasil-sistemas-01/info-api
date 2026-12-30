@@ -164,7 +164,7 @@ export class OrderItemService {
 
   async get(
     credentialsId: string,
-    storeId: number,
+    storeId: number | undefined,
     filters: {
       page?: number;
       pageSize?: number;
@@ -183,9 +183,15 @@ export class OrderItemService {
 
     try {
       const { page = 1, pageSize = 10 } = filters;
-      const params: any[] = [pageSize, (page - 1) * pageSize, storeId];
-      const filterParams: any[] = [storeId];
-      let whereClause = `WHERE V.LOJ_CODIGO = ? AND V.VEN_TIPO = 'E'`;
+      const params: any[] = [pageSize, (page - 1) * pageSize];
+      const filterParams: any[] = [];
+      let whereClause = `WHERE V.VEN_TIPO = 'E'`;
+
+      if (storeId !== undefined) {
+        whereClause += ` AND V.LOJ_CODIGO = ?`;
+        params.push(storeId);
+        filterParams.push(storeId);
+      }
 
       if (filters.orderId) {
         whereClause += ` AND V.VEN_NUMERO = ?`;
