@@ -2671,6 +2671,96 @@
         ]
       }
     },
+    "/tax-status-code": {
+      "get": {
+        "description": "Retorna os registros da tabela CST_IBSCBS (padrão de 500 registros por página), compartilhando a permissão tenant.tax-classifications.view e isento dos limites de plano.",
+        "operationId": "TaxStatusCodeController_get",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Página a ser retornada",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Quantidade de registros por página (padrão: 500)",
+            "schema": {
+              "default": 500,
+              "example": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cicCodigo",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar pelo código CIC_CODIGO",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Busca textual pela descrição (CIC_DESCRICAO)",
+            "schema": {
+              "example": "TRIBUTACAO",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Count",
+            "in": "header",
+            "description": "Se definido como \"true\", retorna cabeçalhos de paginação (X-Total-Count, X-Total-Pages, X-Current-Page, X-Per-Page).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "true"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de CST IBS/CBS retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaxStatusCodeResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou ausente."
+          },
+          "403": {
+            "description": "Permissão insuficiente."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar códigos de situação tributária IBS/CBS (CST_IBSCBS)",
+        "tags": [
+          "Tax Status Codes"
+        ]
+      }
+    },
     "/employees": {
       "get": {
         "operationId": "EmployeeController_get",
@@ -9420,6 +9510,25 @@
           "CEN_DESCRICAO",
           "GRC_CODIGO",
           "CEN_SITUACAO"
+        ]
+      },
+      "TaxStatusCodeResponseDto": {
+        "type": "object",
+        "properties": {
+          "CIC_CODIGO": {
+            "type": "number",
+            "example": 1,
+            "description": "Código CST IBS/CBS (CIC_CODIGO)"
+          },
+          "CIC_DESCRICAO": {
+            "type": "object",
+            "example": "Tributação integral pelo IBS e CBS",
+            "description": "Descrição do CST IBS/CBS (CIC_DESCRICAO)",
+            "nullable": true
+          }
+        },
+        "required": [
+          "CIC_CODIGO"
         ]
       },
       "EmployeeResponseDto": {
