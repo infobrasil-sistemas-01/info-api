@@ -6,6 +6,19 @@ Para visualizar a versão interativa com busca em tempo real, acesse o portal we
 
 ---
 
+## [v1.22.6] - 2026-12-30
+
+### 📌 Inclusão de GET /tax-status-code endpoint for CST_IBSCBS e melhorias
+> Esta versão reúne melhorias contínuas, foco em estabilidade e segurança nos módulos de Geral.
+
+**Destaques:**
+- ⭐ Inclusão de GET /tax-status-code endpoint for CST_IBSCBS
+
+#### 🚀 Novidades & Melhorias
+- **[Geral]** Inclusão de GET /tax-status-code endpoint for CST_IBSCBS: Atualização no módulo de Geral: add GET /tax-status-code endpoint for CST_IBSCBS.
+
+---
+
 ## [v1.22.5] - 2026-12-30
 
 ### 📌 Inclusão de GET /cost-centers endpoint with RBAC permission and template support e melhorias

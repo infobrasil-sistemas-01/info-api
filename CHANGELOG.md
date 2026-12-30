@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.22.6](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.5...v1.22.6) (2026-12-30)
+
+
+### Features
+
+* **tax-status-code:** add GET /tax-status-code endpoint for CST_IBSCBS ([193e273](https://github.com/infobrasil-sistemas-01/info-api/commit/193e273a534e04305d64c948e9792de41b219853))
+
 ## [1.22.5](https://github.com/infobrasil-sistemas-01/info-api/compare/v1.22.4...v1.22.5) (2026-12-30)
 
 
